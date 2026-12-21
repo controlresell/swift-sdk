@@ -123,4 +123,45 @@ extension ControlResell {
             return (page.data, page.nextCursor)
         }
     }
+
+    public func allItemHistory(itemId: Int64, limit: Int32? = nil) -> AsyncThrowingStream<Components.Schemas.ItemHistoryEntry, any Error> {
+        paginate { cursor in
+            let page = try await call {
+                try await $0.listItemHistory(.init(path: .init(id: itemId), query: .init(limit: limit, cursor: cursor))).ok.body.json
+            }
+            return (page.data, page.nextCursor)
+        }
+    }
+
+    public func allActivity(
+        from: Date? = nil, to: Date? = nil, kinds: [String]? = nil, accountId: String? = nil, limit: Int32? = nil
+    ) -> AsyncThrowingStream<Components.Schemas.ActivityEvent, any Error> {
+        paginate { cursor in
+            let page = try await call {
+                try await $0.listActivity(.init(query: .init(limit: limit, cursor: cursor, from: from, to: to, kinds: kinds, accountId: accountId))).ok.body.json
+            }
+            return (page.data, page.nextCursor)
+        }
+    }
+
+    public func allSavedFilters(limit: Int32? = nil) -> AsyncThrowingStream<Components.Schemas.SavedFilter, any Error> {
+        paginate { cursor in
+            let page = try await call { try await $0.listSavedFilters(.init(query: .init(limit: limit, cursor: cursor))).ok.body.json }
+            return (page.data, page.nextCursor)
+        }
+    }
+
+    public func allAiPhotos(itemId: Int64, limit: Int32? = nil) -> AsyncThrowingStream<Components.Schemas.AiPhoto, any Error> {
+        paginate { cursor in
+            let page = try await call { try await $0.listAiPhotos(.init(query: .init(itemId: itemId, limit: limit, cursor: cursor))).ok.body.json }
+            return (page.data, page.nextCursor)
+        }
+    }
+
+    public func allAiRepublicationBackgrounds(limit: Int32? = nil) -> AsyncThrowingStream<Components.Schemas.AiRepublicationBackground, any Error> {
+        paginate { cursor in
+            let page = try await call { try await $0.listAiRepublicationBackgrounds(.init(query: .init(limit: limit, cursor: cursor))).ok.body.json }
+            return (page.data, page.nextCursor)
+        }
+    }
 }

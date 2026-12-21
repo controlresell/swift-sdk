@@ -94,25 +94,54 @@ extension Components {
             public var username: Swift.String
             /// - Remark: Generated from `#/components/schemas/Me/currency`.
             public var currency: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Me/language`.
+            public var language: Swift.String?
             /// Creates a new `Me`.
             ///
             /// - Parameters:
             ///   - id:
             ///   - username:
             ///   - currency:
+            ///   - language:
             public init(
                 id: Swift.Int64,
                 username: Swift.String,
-                currency: Swift.String? = nil
+                currency: Swift.String? = nil,
+                language: Swift.String? = nil
             ) {
                 self.id = id
                 self.username = username
                 self.currency = currency
+                self.language = language
             }
             public enum CodingKeys: String, CodingKey {
                 case id
                 case username
                 case currency
+                case language
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MeUpdateRequest`.
+        public struct MeUpdateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MeUpdateRequest/username`.
+            public var username: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MeUpdateRequest/language`.
+            public var language: Swift.String?
+            /// Creates a new `MeUpdateRequest`.
+            ///
+            /// - Parameters:
+            ///   - username:
+            ///   - language:
+            public init(
+                username: Swift.String? = nil,
+                language: Swift.String? = nil
+            ) {
+                self.username = username
+                self.language = language
+            }
+            public enum CodingKeys: String, CodingKey {
+                case username
+                case language
             }
         }
         /// - Remark: Generated from `#/components/schemas/Money`.
@@ -136,6 +165,372 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case amount
                 case currency
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SubscriptionPlan`.
+        public struct SubscriptionPlan: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SubscriptionPlan/id`.
+            public var id: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/SubscriptionPlan/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SubscriptionPlan/quantity`.
+            public var quantity: Swift.Int64
+            /// Creates a new `SubscriptionPlan`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - quantity:
+            public init(
+                id: Swift.Int64,
+                name: Swift.String,
+                quantity: Swift.Int64
+            ) {
+                self.id = id
+                self.name = name
+                self.quantity = quantity
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case quantity
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SubscriptionLimit`.
+        public struct SubscriptionLimit: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SubscriptionLimit/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SubscriptionLimit/included`.
+            public var included: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/SubscriptionLimit/used`.
+            public var used: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/SubscriptionLimit/period`.
+            public var period: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SubscriptionLimit/extraUnitPrice`.
+            public var extraUnitPrice: Components.Schemas.Money?
+            /// Creates a new `SubscriptionLimit`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - included:
+            ///   - used:
+            ///   - period:
+            ///   - extraUnitPrice:
+            public init(
+                name: Swift.String,
+                included: Swift.Int64? = nil,
+                used: Swift.Int64,
+                period: Swift.String? = nil,
+                extraUnitPrice: Components.Schemas.Money? = nil
+            ) {
+                self.name = name
+                self.included = included
+                self.used = used
+                self.period = period
+                self.extraUnitPrice = extraUnitPrice
+            }
+            public enum CodingKeys: String, CodingKey {
+                case name
+                case included
+                case used
+                case period
+                case extraUnitPrice
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SubscriptionFeature`.
+        public struct SubscriptionFeature: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SubscriptionFeature/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SubscriptionFeature/included`.
+            public var included: Swift.Bool
+            /// Creates a new `SubscriptionFeature`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - included:
+            public init(
+                name: Swift.String,
+                included: Swift.Bool
+            ) {
+                self.name = name
+                self.included = included
+            }
+            public enum CodingKeys: String, CodingKey {
+                case name
+                case included
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Subscription`.
+        public struct Subscription: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Subscription/state`.
+            public var state: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Subscription/trialDaysRemaining`.
+            public var trialDaysRemaining: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/Subscription/currentPeriodEnd`.
+            public var currentPeriodEnd: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Subscription/cancelAt`.
+            public var cancelAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Subscription/pauseStartsAt`.
+            public var pauseStartsAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Subscription/resumesAt`.
+            public var resumesAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Subscription/billingInterval`.
+            public var billingInterval: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Subscription/renewalAmount`.
+            public var renewalAmount: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/Subscription/plans`.
+            public var plans: [Components.Schemas.SubscriptionPlan]
+            /// - Remark: Generated from `#/components/schemas/Subscription/limits`.
+            public var limits: [Components.Schemas.SubscriptionLimit]
+            /// - Remark: Generated from `#/components/schemas/Subscription/features`.
+            public var features: [Components.Schemas.SubscriptionFeature]
+            /// Creates a new `Subscription`.
+            ///
+            /// - Parameters:
+            ///   - state:
+            ///   - trialDaysRemaining:
+            ///   - currentPeriodEnd:
+            ///   - cancelAt:
+            ///   - pauseStartsAt:
+            ///   - resumesAt:
+            ///   - billingInterval:
+            ///   - renewalAmount:
+            ///   - plans:
+            ///   - limits:
+            ///   - features:
+            public init(
+                state: Swift.String,
+                trialDaysRemaining: Swift.Int64? = nil,
+                currentPeriodEnd: Foundation.Date? = nil,
+                cancelAt: Foundation.Date? = nil,
+                pauseStartsAt: Foundation.Date? = nil,
+                resumesAt: Foundation.Date? = nil,
+                billingInterval: Swift.String? = nil,
+                renewalAmount: Components.Schemas.Money? = nil,
+                plans: [Components.Schemas.SubscriptionPlan],
+                limits: [Components.Schemas.SubscriptionLimit],
+                features: [Components.Schemas.SubscriptionFeature]
+            ) {
+                self.state = state
+                self.trialDaysRemaining = trialDaysRemaining
+                self.currentPeriodEnd = currentPeriodEnd
+                self.cancelAt = cancelAt
+                self.pauseStartsAt = pauseStartsAt
+                self.resumesAt = resumesAt
+                self.billingInterval = billingInterval
+                self.renewalAmount = renewalAmount
+                self.plans = plans
+                self.limits = limits
+                self.features = features
+            }
+            public enum CodingKeys: String, CodingKey {
+                case state
+                case trialDaysRemaining
+                case currentPeriodEnd
+                case cancelAt
+                case pauseStartsAt
+                case resumesAt
+                case billingInterval
+                case renewalAmount
+                case plans
+                case limits
+                case features
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SubscriptionCancellationRequest`.
+        public struct SubscriptionCancellationRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SubscriptionCancellationRequest/reason`.
+            public var reason: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SubscriptionCancellationRequest/comment`.
+            public var comment: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SubscriptionCancellationRequest/competitor`.
+            public var competitor: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SubscriptionCancellationRequest/missingFeature`.
+            public var missingFeature: Swift.String?
+            /// Creates a new `SubscriptionCancellationRequest`.
+            ///
+            /// - Parameters:
+            ///   - reason:
+            ///   - comment:
+            ///   - competitor:
+            ///   - missingFeature:
+            public init(
+                reason: Swift.String,
+                comment: Swift.String? = nil,
+                competitor: Swift.String? = nil,
+                missingFeature: Swift.String? = nil
+            ) {
+                self.reason = reason
+                self.comment = comment
+                self.competitor = competitor
+                self.missingFeature = missingFeature
+            }
+            public enum CodingKeys: String, CodingKey {
+                case reason
+                case comment
+                case competitor
+                case missingFeature
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SubscriptionPauseRequest`.
+        public struct SubscriptionPauseRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SubscriptionPauseRequest/months`.
+            public var months: Swift.Int64
+            /// Creates a new `SubscriptionPauseRequest`.
+            ///
+            /// - Parameters:
+            ///   - months:
+            public init(months: Swift.Int64) {
+                self.months = months
+            }
+            public enum CodingKeys: String, CodingKey {
+                case months
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Goals`.
+        public struct Goals: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Goals/monthlyRevenue`.
+            public var monthlyRevenue: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/Goals/dailyPublications`.
+            public var dailyPublications: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/Goals/updatedAt`.
+            public var updatedAt: Foundation.Date?
+            /// Creates a new `Goals`.
+            ///
+            /// - Parameters:
+            ///   - monthlyRevenue:
+            ///   - dailyPublications:
+            ///   - updatedAt:
+            public init(
+                monthlyRevenue: Components.Schemas.Money? = nil,
+                dailyPublications: Swift.Int64? = nil,
+                updatedAt: Foundation.Date? = nil
+            ) {
+                self.monthlyRevenue = monthlyRevenue
+                self.dailyPublications = dailyPublications
+                self.updatedAt = updatedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case monthlyRevenue
+                case dailyPublications
+                case updatedAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/GoalsUpdateRequest`.
+        public struct GoalsUpdateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/GoalsUpdateRequest/monthlyRevenue`.
+            public var monthlyRevenue: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/GoalsUpdateRequest/dailyPublications`.
+            public var dailyPublications: Swift.Int64?
+            /// Creates a new `GoalsUpdateRequest`.
+            ///
+            /// - Parameters:
+            ///   - monthlyRevenue:
+            ///   - dailyPublications:
+            public init(
+                monthlyRevenue: Components.Schemas.Money? = nil,
+                dailyPublications: Swift.Int64? = nil
+            ) {
+                self.monthlyRevenue = monthlyRevenue
+                self.dailyPublications = dailyPublications
+            }
+            public enum CodingKeys: String, CodingKey {
+                case monthlyRevenue
+                case dailyPublications
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NotificationSettings`.
+        public struct NotificationSettings: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NotificationSettings/switches`.
+            public struct SwitchesPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: [String: Swift.Bool]
+                /// Creates a new `SwitchesPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: [String: Swift.Bool] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/NotificationSettings/switches`.
+            public var switches: Components.Schemas.NotificationSettings.SwitchesPayload
+            /// - Remark: Generated from `#/components/schemas/NotificationSettings/dailyRecapHour`.
+            public var dailyRecapHour: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/NotificationSettings/accountIds`.
+            public var accountIds: [Swift.String]?
+            /// Creates a new `NotificationSettings`.
+            ///
+            /// - Parameters:
+            ///   - switches:
+            ///   - dailyRecapHour:
+            ///   - accountIds:
+            public init(
+                switches: Components.Schemas.NotificationSettings.SwitchesPayload,
+                dailyRecapHour: Swift.Int64,
+                accountIds: [Swift.String]? = nil
+            ) {
+                self.switches = switches
+                self.dailyRecapHour = dailyRecapHour
+                self.accountIds = accountIds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case switches
+                case dailyRecapHour
+                case accountIds
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdateRequest`.
+        public struct NotificationSettingsUpdateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdateRequest/switches`.
+            public struct SwitchesPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: [String: Swift.Bool]
+                /// Creates a new `SwitchesPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: [String: Swift.Bool] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdateRequest/switches`.
+            public var switches: Components.Schemas.NotificationSettingsUpdateRequest.SwitchesPayload?
+            /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdateRequest/dailyRecapHour`.
+            public var dailyRecapHour: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdateRequest/accountIds`.
+            public var accountIds: [Swift.String]?
+            /// Creates a new `NotificationSettingsUpdateRequest`.
+            ///
+            /// - Parameters:
+            ///   - switches:
+            ///   - dailyRecapHour:
+            ///   - accountIds:
+            public init(
+                switches: Components.Schemas.NotificationSettingsUpdateRequest.SwitchesPayload? = nil,
+                dailyRecapHour: Swift.Int64? = nil,
+                accountIds: [Swift.String]? = nil
+            ) {
+                self.switches = switches
+                self.dailyRecapHour = dailyRecapHour
+                self.accountIds = accountIds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case switches
+                case dailyRecapHour
+                case accountIds
             }
         }
         /// - Remark: Generated from `#/components/schemas/Account`.
@@ -236,6 +631,157 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case data
                 case nextCursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun`.
+        public struct ClosetPromotionRun: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/source`.
+            public var source: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/status`.
+            public var status: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/requestedAt`.
+            public var requestedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/startedAt`.
+            public var startedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/endsAt`.
+            public var endsAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/normalPrice`.
+            public var normalPrice: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/paidPrice`.
+            public var paidPrice: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/discountPercent`.
+            public var discountPercent: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionRun/failureReason`.
+            public var failureReason: Swift.String?
+            /// Creates a new `ClosetPromotionRun`.
+            ///
+            /// - Parameters:
+            ///   - source:
+            ///   - status:
+            ///   - requestedAt:
+            ///   - startedAt:
+            ///   - endsAt:
+            ///   - normalPrice:
+            ///   - paidPrice:
+            ///   - discountPercent:
+            ///   - failureReason:
+            public init(
+                source: Swift.String,
+                status: Swift.String,
+                requestedAt: Foundation.Date,
+                startedAt: Foundation.Date? = nil,
+                endsAt: Foundation.Date? = nil,
+                normalPrice: Components.Schemas.Money? = nil,
+                paidPrice: Components.Schemas.Money? = nil,
+                discountPercent: Swift.Int64? = nil,
+                failureReason: Swift.String? = nil
+            ) {
+                self.source = source
+                self.status = status
+                self.requestedAt = requestedAt
+                self.startedAt = startedAt
+                self.endsAt = endsAt
+                self.normalPrice = normalPrice
+                self.paidPrice = paidPrice
+                self.discountPercent = discountPercent
+                self.failureReason = failureReason
+            }
+            public enum CodingKeys: String, CodingKey {
+                case source
+                case status
+                case requestedAt
+                case startedAt
+                case endsAt
+                case normalPrice
+                case paidPrice
+                case discountPercent
+                case failureReason
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ClosetPromotion`.
+        public struct ClosetPromotion: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/accountId`.
+            public var accountId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/active`.
+            public var active: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/endsAt`.
+            public var endsAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/readAt`.
+            public var readAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/auto`.
+            public var auto: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/autoSuspendedAt`.
+            public var autoSuspendedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/autoAllowed`.
+            public var autoAllowed: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/pending`.
+            public var pending: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/canBuy`.
+            public var canBuy: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotion/history`.
+            public var history: [Components.Schemas.ClosetPromotionRun]
+            /// Creates a new `ClosetPromotion`.
+            ///
+            /// - Parameters:
+            ///   - accountId:
+            ///   - active:
+            ///   - endsAt:
+            ///   - readAt:
+            ///   - auto:
+            ///   - autoSuspendedAt:
+            ///   - autoAllowed:
+            ///   - pending:
+            ///   - canBuy:
+            ///   - history:
+            public init(
+                accountId: Swift.String,
+                active: Swift.Bool? = nil,
+                endsAt: Foundation.Date? = nil,
+                readAt: Foundation.Date? = nil,
+                auto: Swift.Bool,
+                autoSuspendedAt: Foundation.Date? = nil,
+                autoAllowed: Swift.Bool,
+                pending: Swift.Bool,
+                canBuy: Swift.Bool,
+                history: [Components.Schemas.ClosetPromotionRun]
+            ) {
+                self.accountId = accountId
+                self.active = active
+                self.endsAt = endsAt
+                self.readAt = readAt
+                self.auto = auto
+                self.autoSuspendedAt = autoSuspendedAt
+                self.autoAllowed = autoAllowed
+                self.pending = pending
+                self.canBuy = canBuy
+                self.history = history
+            }
+            public enum CodingKeys: String, CodingKey {
+                case accountId
+                case active
+                case endsAt
+                case readAt
+                case auto
+                case autoSuspendedAt
+                case autoAllowed
+                case pending
+                case canBuy
+                case history
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ClosetPromotionAutoRequest`.
+        public struct ClosetPromotionAutoRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ClosetPromotionAutoRequest/enabled`.
+            public var enabled: Swift.Bool
+            /// Creates a new `ClosetPromotionAutoRequest`.
+            ///
+            /// - Parameters:
+            ///   - enabled:
+            public init(enabled: Swift.Bool) {
+                self.enabled = enabled
+            }
+            public enum CodingKeys: String, CodingKey {
+                case enabled
             }
         }
         /// - Remark: Generated from `#/components/schemas/ItemPhoto`.
@@ -656,6 +1202,457 @@ extension Components {
                 case nextCursor
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ScheduledAction`.
+        public struct ScheduledAction: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ScheduledAction/itemId`.
+            public var itemId: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/ScheduledAction/action`.
+            public var action: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ScheduledAction/accountIds`.
+            public var accountIds: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/ScheduledAction/scheduledAt`.
+            public var scheduledAt: Foundation.Date
+            /// Creates a new `ScheduledAction`.
+            ///
+            /// - Parameters:
+            ///   - itemId:
+            ///   - action:
+            ///   - accountIds:
+            ///   - scheduledAt:
+            public init(
+                itemId: Swift.Int64,
+                action: Swift.String,
+                accountIds: [Swift.String],
+                scheduledAt: Foundation.Date
+            ) {
+                self.itemId = itemId
+                self.action = action
+                self.accountIds = accountIds
+                self.scheduledAt = scheduledAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case itemId
+                case action
+                case accountIds
+                case scheduledAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActionFailure`.
+        public struct ActionFailure: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActionFailure/code`.
+            public var code: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ActionFailure/detail`.
+            public var detail: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActionFailure/retryPending`.
+            public var retryPending: Swift.Bool?
+            /// Creates a new `ActionFailure`.
+            ///
+            /// - Parameters:
+            ///   - code:
+            ///   - detail:
+            ///   - retryPending:
+            public init(
+                code: Swift.String,
+                detail: Swift.String? = nil,
+                retryPending: Swift.Bool? = nil
+            ) {
+                self.code = code
+                self.detail = detail
+                self.retryPending = retryPending
+            }
+            public enum CodingKeys: String, CodingKey {
+                case code
+                case detail
+                case retryPending
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry`.
+        public struct ItemHistoryEntry: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/itemId`.
+            public var itemId: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/type`.
+            public var _type: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/createdAt`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/scheduledFor`.
+            public var scheduledFor: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/accountId`.
+            public var accountId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/platform`.
+            public var platform: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/relatedEntryId`.
+            public var relatedEntryId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/platformListingId`.
+            public var platformListingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/failure`.
+            public var failure: Components.Schemas.ActionFailure?
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryEntry/cancelReason`.
+            public var cancelReason: Swift.String?
+            /// Creates a new `ItemHistoryEntry`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - itemId:
+            ///   - _type:
+            ///   - createdAt:
+            ///   - scheduledFor:
+            ///   - accountId:
+            ///   - platform:
+            ///   - relatedEntryId:
+            ///   - platformListingId:
+            ///   - failure:
+            ///   - cancelReason:
+            public init(
+                id: Swift.String,
+                itemId: Swift.Int64,
+                _type: Swift.String,
+                createdAt: Foundation.Date,
+                scheduledFor: Foundation.Date? = nil,
+                accountId: Swift.String? = nil,
+                platform: Swift.String? = nil,
+                relatedEntryId: Swift.String? = nil,
+                platformListingId: Swift.String? = nil,
+                failure: Components.Schemas.ActionFailure? = nil,
+                cancelReason: Swift.String? = nil
+            ) {
+                self.id = id
+                self.itemId = itemId
+                self._type = _type
+                self.createdAt = createdAt
+                self.scheduledFor = scheduledFor
+                self.accountId = accountId
+                self.platform = platform
+                self.relatedEntryId = relatedEntryId
+                self.platformListingId = platformListingId
+                self.failure = failure
+                self.cancelReason = cancelReason
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case itemId
+                case _type = "type"
+                case createdAt
+                case scheduledFor
+                case accountId
+                case platform
+                case relatedEntryId
+                case platformListingId
+                case failure
+                case cancelReason
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ItemHistoryPage`.
+        public struct ItemHistoryPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryPage/data`.
+            public var data: [Components.Schemas.ItemHistoryEntry]
+            /// - Remark: Generated from `#/components/schemas/ItemHistoryPage/nextCursor`.
+            public var nextCursor: Swift.String?
+            /// Creates a new `ItemHistoryPage`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            ///   - nextCursor:
+            public init(
+                data: [Components.Schemas.ItemHistoryEntry],
+                nextCursor: Swift.String? = nil
+            ) {
+                self.data = data
+                self.nextCursor = nextCursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+                case nextCursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MoneyRange`.
+        public struct MoneyRange: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MoneyRange/min`.
+            public var min: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/MoneyRange/max`.
+            public var max: Components.Schemas.Money?
+            /// Creates a new `MoneyRange`.
+            ///
+            /// - Parameters:
+            ///   - min:
+            ///   - max:
+            public init(
+                min: Components.Schemas.Money? = nil,
+                max: Components.Schemas.Money? = nil
+            ) {
+                self.min = min
+                self.max = max
+            }
+            public enum CodingKeys: String, CodingKey {
+                case min
+                case max
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PriceEstimationPoint`.
+        public struct PriceEstimationPoint: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PriceEstimationPoint/price`.
+            public var price: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/PriceEstimationPoint/saleProbability30d`.
+            public var saleProbability30d: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/PriceEstimationPoint/medianDays`.
+            public var medianDays: Swift.Double?
+            /// Creates a new `PriceEstimationPoint`.
+            ///
+            /// - Parameters:
+            ///   - price:
+            ///   - saleProbability30d:
+            ///   - medianDays:
+            public init(
+                price: Components.Schemas.Money,
+                saleProbability30d: Swift.Double,
+                medianDays: Swift.Double? = nil
+            ) {
+                self.price = price
+                self.saleProbability30d = saleProbability30d
+                self.medianDays = medianDays
+            }
+            public enum CodingKeys: String, CodingKey {
+                case price
+                case saleProbability30d
+                case medianDays
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MarketPriceBin`.
+        public struct MarketPriceBin: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MarketPriceBin/from`.
+            public var from: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/MarketPriceBin/to`.
+            public var to: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/MarketPriceBin/count`.
+            public var count: Swift.Int64
+            /// Creates a new `MarketPriceBin`.
+            ///
+            /// - Parameters:
+            ///   - from:
+            ///   - to:
+            ///   - count:
+            public init(
+                from: Components.Schemas.Money,
+                to: Components.Schemas.Money,
+                count: Swift.Int64
+            ) {
+                self.from = from
+                self.to = to
+                self.count = count
+            }
+            public enum CodingKeys: String, CodingKey {
+                case from
+                case to
+                case count
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MarketPriceDistribution`.
+        public struct MarketPriceDistribution: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MarketPriceDistribution/bins`.
+            public var bins: [Components.Schemas.MarketPriceBin]
+            /// - Remark: Generated from `#/components/schemas/MarketPriceDistribution/totalSales`.
+            public var totalSales: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/MarketPriceDistribution/scope`.
+            public var scope: Swift.String
+            /// Creates a new `MarketPriceDistribution`.
+            ///
+            /// - Parameters:
+            ///   - bins:
+            ///   - totalSales:
+            ///   - scope:
+            public init(
+                bins: [Components.Schemas.MarketPriceBin],
+                totalSales: Swift.Int64,
+                scope: Swift.String
+            ) {
+                self.bins = bins
+                self.totalSales = totalSales
+                self.scope = scope
+            }
+            public enum CodingKeys: String, CodingKey {
+                case bins
+                case totalSales
+                case scope
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PriceEstimation`.
+        public struct PriceEstimation: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/listingPrice`.
+            public var listingPrice: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/netPrice`.
+            public var netPrice: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/fromModel`.
+            public var fromModel: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/evaluatedPrice`.
+            public var evaluatedPrice: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/priceRange`.
+            public var priceRange: Components.Schemas.MoneyRange
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/modelVersion`.
+            public var modelVersion: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/saleProbability30d`.
+            public var saleProbability30d: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/medianDays`.
+            public var medianDays: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/medianBeyondDays`.
+            public var medianBeyondDays: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/curve`.
+            public var curve: [Components.Schemas.PriceEstimationPoint]?
+            /// - Remark: Generated from `#/components/schemas/PriceEstimation/distribution`.
+            public var distribution: Components.Schemas.MarketPriceDistribution?
+            /// Creates a new `PriceEstimation`.
+            ///
+            /// - Parameters:
+            ///   - listingPrice:
+            ///   - netPrice:
+            ///   - fromModel:
+            ///   - evaluatedPrice:
+            ///   - priceRange:
+            ///   - modelVersion:
+            ///   - saleProbability30d:
+            ///   - medianDays:
+            ///   - medianBeyondDays:
+            ///   - curve:
+            ///   - distribution:
+            public init(
+                listingPrice: Components.Schemas.Money,
+                netPrice: Components.Schemas.Money,
+                fromModel: Swift.Bool,
+                evaluatedPrice: Components.Schemas.Money,
+                priceRange: Components.Schemas.MoneyRange,
+                modelVersion: Swift.String? = nil,
+                saleProbability30d: Swift.Double? = nil,
+                medianDays: Swift.Double? = nil,
+                medianBeyondDays: Swift.Int64? = nil,
+                curve: [Components.Schemas.PriceEstimationPoint]? = nil,
+                distribution: Components.Schemas.MarketPriceDistribution? = nil
+            ) {
+                self.listingPrice = listingPrice
+                self.netPrice = netPrice
+                self.fromModel = fromModel
+                self.evaluatedPrice = evaluatedPrice
+                self.priceRange = priceRange
+                self.modelVersion = modelVersion
+                self.saleProbability30d = saleProbability30d
+                self.medianDays = medianDays
+                self.medianBeyondDays = medianBeyondDays
+                self.curve = curve
+                self.distribution = distribution
+            }
+            public enum CodingKeys: String, CodingKey {
+                case listingPrice
+                case netPrice
+                case fromModel
+                case evaluatedPrice
+                case priceRange
+                case modelVersion
+                case saleProbability30d
+                case medianDays
+                case medianBeyondDays
+                case curve
+                case distribution
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ItemPriceEstimation`.
+        public struct ItemPriceEstimation: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ItemPriceEstimation/itemId`.
+            public var itemId: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/ItemPriceEstimation/estimation`.
+            public var estimation: Components.Schemas.PriceEstimation?
+            /// Creates a new `ItemPriceEstimation`.
+            ///
+            /// - Parameters:
+            ///   - itemId:
+            ///   - estimation:
+            public init(
+                itemId: Swift.Int64,
+                estimation: Components.Schemas.PriceEstimation? = nil
+            ) {
+                self.itemId = itemId
+                self.estimation = estimation
+            }
+            public enum CodingKeys: String, CodingKey {
+                case itemId
+                case estimation
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest`.
+        public struct ItemPriceSimulationRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/name`.
+            public var name: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/description`.
+            public var description: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/categoryId`.
+            public var categoryId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/brandId`.
+            public var brandId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/sizeId`.
+            public var sizeId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/colorIds`.
+            public var colorIds: [Swift.Int64]?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/state`.
+            public var state: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/packageSizeId`.
+            public var packageSizeId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/photoCount`.
+            public var photoCount: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/estimatedPrice`.
+            public var estimatedPrice: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/ItemPriceSimulationRequest/purchasePrice`.
+            public var purchasePrice: Components.Schemas.Money?
+            /// Creates a new `ItemPriceSimulationRequest`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - description:
+            ///   - categoryId:
+            ///   - brandId:
+            ///   - sizeId:
+            ///   - colorIds:
+            ///   - state:
+            ///   - packageSizeId:
+            ///   - photoCount:
+            ///   - estimatedPrice:
+            ///   - purchasePrice:
+            public init(
+                name: Swift.String? = nil,
+                description: Swift.String? = nil,
+                categoryId: Swift.Int64? = nil,
+                brandId: Swift.Int64? = nil,
+                sizeId: Swift.Int64? = nil,
+                colorIds: [Swift.Int64]? = nil,
+                state: Swift.Int64? = nil,
+                packageSizeId: Swift.Int64? = nil,
+                photoCount: Swift.Int64? = nil,
+                estimatedPrice: Components.Schemas.Money? = nil,
+                purchasePrice: Components.Schemas.Money? = nil
+            ) {
+                self.name = name
+                self.description = description
+                self.categoryId = categoryId
+                self.brandId = brandId
+                self.sizeId = sizeId
+                self.colorIds = colorIds
+                self.state = state
+                self.packageSizeId = packageSizeId
+                self.photoCount = photoCount
+                self.estimatedPrice = estimatedPrice
+                self.purchasePrice = purchasePrice
+            }
+            public enum CodingKeys: String, CodingKey {
+                case name
+                case description
+                case categoryId
+                case brandId
+                case sizeId
+                case colorIds
+                case state
+                case packageSizeId
+                case photoCount
+                case estimatedPrice
+                case purchasePrice
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/FavoriteItem`.
         public struct FavoriteItem: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/FavoriteItem/id`.
@@ -802,41 +1799,6 @@ extension Components {
                 case scheduledAt
             }
         }
-        /// - Remark: Generated from `#/components/schemas/ScheduledAction`.
-        public struct ScheduledAction: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ScheduledAction/itemId`.
-            public var itemId: Swift.Int64
-            /// - Remark: Generated from `#/components/schemas/ScheduledAction/action`.
-            public var action: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ScheduledAction/accountIds`.
-            public var accountIds: [Swift.String]
-            /// - Remark: Generated from `#/components/schemas/ScheduledAction/scheduledAt`.
-            public var scheduledAt: Foundation.Date
-            /// Creates a new `ScheduledAction`.
-            ///
-            /// - Parameters:
-            ///   - itemId:
-            ///   - action:
-            ///   - accountIds:
-            ///   - scheduledAt:
-            public init(
-                itemId: Swift.Int64,
-                action: Swift.String,
-                accountIds: [Swift.String],
-                scheduledAt: Foundation.Date
-            ) {
-                self.itemId = itemId
-                self.action = action
-                self.accountIds = accountIds
-                self.scheduledAt = scheduledAt
-            }
-            public enum CodingKeys: String, CodingKey {
-                case itemId
-                case action
-                case accountIds
-                case scheduledAt
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/PriceDropRequest`.
         public struct PriceDropRequest: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PriceDropRequest/type`.
@@ -884,6 +1846,64 @@ extension Components {
                 case scheduledAt
             }
         }
+        /// - Remark: Generated from `#/components/schemas/UpdateListingsRequest`.
+        public struct UpdateListingsRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/UpdateListingsRequest/accountIds`.
+            public var accountIds: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/UpdateListingsRequest/includeText`.
+            public var includeText: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/UpdateListingsRequest/includePrice`.
+            public var includePrice: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/UpdateListingsRequest/scheduledAt`.
+            public var scheduledAt: Foundation.Date?
+            /// Creates a new `UpdateListingsRequest`.
+            ///
+            /// - Parameters:
+            ///   - accountIds:
+            ///   - includeText:
+            ///   - includePrice:
+            ///   - scheduledAt:
+            public init(
+                accountIds: [Swift.String]? = nil,
+                includeText: Swift.Bool? = nil,
+                includePrice: Swift.Bool? = nil,
+                scheduledAt: Foundation.Date? = nil
+            ) {
+                self.accountIds = accountIds
+                self.includeText = includeText
+                self.includePrice = includePrice
+                self.scheduledAt = scheduledAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case accountIds
+                case includeText
+                case includePrice
+                case scheduledAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RepublishAiPhotos`.
+        public struct RepublishAiPhotos: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RepublishAiPhotos/enabled`.
+            public var enabled: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/RepublishAiPhotos/backgroundIds`.
+            public var backgroundIds: [Swift.String]?
+            /// Creates a new `RepublishAiPhotos`.
+            ///
+            /// - Parameters:
+            ///   - enabled:
+            ///   - backgroundIds:
+            public init(
+                enabled: Swift.Bool,
+                backgroundIds: [Swift.String]? = nil
+            ) {
+                self.enabled = enabled
+                self.backgroundIds = backgroundIds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case enabled
+                case backgroundIds
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/RepublishRequest`.
         public struct RepublishRequest: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/RepublishRequest/accountIds`.
@@ -892,37 +1912,107 @@ extension Components {
             public var priceDrop: Components.Schemas.PriceDropRequest?
             /// - Remark: Generated from `#/components/schemas/RepublishRequest/priceVariation`.
             public var priceVariation: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RepublishRequest/targetPrice`.
+            public var targetPrice: Components.Schemas.Money?
             /// - Remark: Generated from `#/components/schemas/RepublishRequest/allowIfDeleted`.
             public var allowIfDeleted: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/RepublishRequest/scheduledAt`.
             public var scheduledAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/RepublishRequest/aiPhotos`.
+            public var aiPhotos: Components.Schemas.RepublishAiPhotos?
             /// Creates a new `RepublishRequest`.
             ///
             /// - Parameters:
             ///   - accountIds:
             ///   - priceDrop:
             ///   - priceVariation:
+            ///   - targetPrice:
             ///   - allowIfDeleted:
             ///   - scheduledAt:
+            ///   - aiPhotos:
             public init(
                 accountIds: [Swift.String]? = nil,
                 priceDrop: Components.Schemas.PriceDropRequest? = nil,
                 priceVariation: Swift.String? = nil,
+                targetPrice: Components.Schemas.Money? = nil,
                 allowIfDeleted: Swift.Bool? = nil,
-                scheduledAt: Foundation.Date? = nil
+                scheduledAt: Foundation.Date? = nil,
+                aiPhotos: Components.Schemas.RepublishAiPhotos? = nil
             ) {
                 self.accountIds = accountIds
                 self.priceDrop = priceDrop
                 self.priceVariation = priceVariation
+                self.targetPrice = targetPrice
                 self.allowIfDeleted = allowIfDeleted
                 self.scheduledAt = scheduledAt
+                self.aiPhotos = aiPhotos
             }
             public enum CodingKeys: String, CodingKey {
                 case accountIds
                 case priceDrop
                 case priceVariation
+                case targetPrice
                 case allowIfDeleted
                 case scheduledAt
+                case aiPhotos
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CancelActionRequest`.
+        public struct CancelActionRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CancelActionRequest/action`.
+            public var action: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CancelActionRequest/accountIds`.
+            public var accountIds: [Swift.String]
+            /// Creates a new `CancelActionRequest`.
+            ///
+            /// - Parameters:
+            ///   - action:
+            ///   - accountIds:
+            public init(
+                action: Swift.String,
+                accountIds: [Swift.String]
+            ) {
+                self.action = action
+                self.accountIds = accountIds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case action
+                case accountIds
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CanceledAction`.
+        public struct CanceledAction: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CanceledAction/itemId`.
+            public var itemId: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/CanceledAction/action`.
+            public var action: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CanceledAction/accountIds`.
+            public var accountIds: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/CanceledAction/canceled`.
+            public var canceled: Swift.Int64
+            /// Creates a new `CanceledAction`.
+            ///
+            /// - Parameters:
+            ///   - itemId:
+            ///   - action:
+            ///   - accountIds:
+            ///   - canceled:
+            public init(
+                itemId: Swift.Int64,
+                action: Swift.String,
+                accountIds: [Swift.String],
+                canceled: Swift.Int64
+            ) {
+                self.itemId = itemId
+                self.action = action
+                self.accountIds = accountIds
+                self.canceled = canceled
+            }
+            public enum CodingKeys: String, CodingKey {
+                case itemId
+                case action
+                case accountIds
+                case canceled
             }
         }
         /// - Remark: Generated from `#/components/schemas/ItemUpdateRequest`.
@@ -1092,6 +2182,190 @@ extension Components {
                 case sellingPlaceId
             }
         }
+        /// - Remark: Generated from `#/components/schemas/PlatformListingUpdateRequest`.
+        public struct PlatformListingUpdateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlatformListingUpdateRequest/price`.
+            public var price: Components.Schemas.Money?
+            /// Creates a new `PlatformListingUpdateRequest`.
+            ///
+            /// - Parameters:
+            ///   - price:
+            public init(price: Components.Schemas.Money? = nil) {
+                self.price = price
+            }
+            public enum CodingKeys: String, CodingKey {
+                case price
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PlatformListing`.
+        public struct PlatformListing: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlatformListing/platform`.
+            public var platform: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlatformListing/price`.
+            public var price: Components.Schemas.Money?
+            /// Creates a new `PlatformListing`.
+            ///
+            /// - Parameters:
+            ///   - platform:
+            ///   - price:
+            public init(
+                platform: Swift.String,
+                price: Components.Schemas.Money? = nil
+            ) {
+                self.platform = platform
+                self.price = price
+            }
+            public enum CodingKeys: String, CodingKey {
+                case platform
+                case price
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ItemAnalysisRequest`.
+        public struct ItemAnalysisRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ItemAnalysisRequest/information`.
+            public var information: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemAnalysisRequest/autoStyle`.
+            public var autoStyle: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/ItemAnalysisRequest/language`.
+            public var language: Swift.String?
+            /// Creates a new `ItemAnalysisRequest`.
+            ///
+            /// - Parameters:
+            ///   - information:
+            ///   - autoStyle:
+            ///   - language:
+            public init(
+                information: Swift.String? = nil,
+                autoStyle: Swift.Bool? = nil,
+                language: Swift.String? = nil
+            ) {
+                self.information = information
+                self.autoStyle = autoStyle
+                self.language = language
+            }
+            public enum CodingKeys: String, CodingKey {
+                case information
+                case autoStyle
+                case language
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ItemAnalysis`.
+        public struct ItemAnalysis: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ItemAnalysis/itemId`.
+            public var itemId: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/ItemAnalysis/analysisId`.
+            public var analysisId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemAnalysis/status`.
+            public var status: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ItemAnalysis/item`.
+            public var item: Components.Schemas.Item?
+            /// Creates a new `ItemAnalysis`.
+            ///
+            /// - Parameters:
+            ///   - itemId:
+            ///   - analysisId:
+            ///   - status:
+            ///   - item:
+            public init(
+                itemId: Swift.Int64,
+                analysisId: Swift.String? = nil,
+                status: Swift.String,
+                item: Components.Schemas.Item? = nil
+            ) {
+                self.itemId = itemId
+                self.analysisId = analysisId
+                self.status = status
+                self.item = item
+            }
+            public enum CodingKeys: String, CodingKey {
+                case itemId
+                case analysisId
+                case status
+                case item
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiAnalysisSettings`.
+        public struct AiAnalysisSettings: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettings/instructions`.
+            public var instructions: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettings/examplesSource`.
+            public var examplesSource: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettings/titleExamples`.
+            public var titleExamples: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettings/descriptionExamples`.
+            public var descriptionExamples: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettings/leboncoinShortDescription`.
+            public var leboncoinShortDescription: Swift.Bool
+            /// Creates a new `AiAnalysisSettings`.
+            ///
+            /// - Parameters:
+            ///   - instructions:
+            ///   - examplesSource:
+            ///   - titleExamples:
+            ///   - descriptionExamples:
+            ///   - leboncoinShortDescription:
+            public init(
+                instructions: Swift.String,
+                examplesSource: Swift.String,
+                titleExamples: [Swift.String],
+                descriptionExamples: [Swift.String],
+                leboncoinShortDescription: Swift.Bool
+            ) {
+                self.instructions = instructions
+                self.examplesSource = examplesSource
+                self.titleExamples = titleExamples
+                self.descriptionExamples = descriptionExamples
+                self.leboncoinShortDescription = leboncoinShortDescription
+            }
+            public enum CodingKeys: String, CodingKey {
+                case instructions
+                case examplesSource
+                case titleExamples
+                case descriptionExamples
+                case leboncoinShortDescription
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiAnalysisSettingsUpdateRequest`.
+        public struct AiAnalysisSettingsUpdateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettingsUpdateRequest/instructions`.
+            public var instructions: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettingsUpdateRequest/examplesSource`.
+            public var examplesSource: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettingsUpdateRequest/titleExamples`.
+            public var titleExamples: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettingsUpdateRequest/descriptionExamples`.
+            public var descriptionExamples: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/AiAnalysisSettingsUpdateRequest/leboncoinShortDescription`.
+            public var leboncoinShortDescription: Swift.Bool?
+            /// Creates a new `AiAnalysisSettingsUpdateRequest`.
+            ///
+            /// - Parameters:
+            ///   - instructions:
+            ///   - examplesSource:
+            ///   - titleExamples:
+            ///   - descriptionExamples:
+            ///   - leboncoinShortDescription:
+            public init(
+                instructions: Swift.String,
+                examplesSource: Swift.String,
+                titleExamples: [Swift.String]? = nil,
+                descriptionExamples: [Swift.String]? = nil,
+                leboncoinShortDescription: Swift.Bool? = nil
+            ) {
+                self.instructions = instructions
+                self.examplesSource = examplesSource
+                self.titleExamples = titleExamples
+                self.descriptionExamples = descriptionExamples
+                self.leboncoinShortDescription = leboncoinShortDescription
+            }
+            public enum CodingKeys: String, CodingKey {
+                case instructions
+                case examplesSource
+                case titleExamples
+                case descriptionExamples
+                case leboncoinShortDescription
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ItemCreateRequest`.
         public struct ItemCreateRequest: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ItemCreateRequest/name`.
@@ -1259,33 +2533,735 @@ extension Components {
                 case sellingPlaceId
             }
         }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceRule`.
+        public struct PurchasePriceRule: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRule/allOf`.
+            public var allOf: [[Swift.String]]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRule/noneOf`.
+            public var noneOf: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRule/price`.
+            public var price: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRule/name`.
+            public var name: Swift.String?
+            /// Creates a new `PurchasePriceRule`.
+            ///
+            /// - Parameters:
+            ///   - allOf:
+            ///   - noneOf:
+            ///   - price:
+            ///   - name:
+            public init(
+                allOf: [[Swift.String]],
+                noneOf: [Swift.String]? = nil,
+                price: Components.Schemas.Money,
+                name: Swift.String? = nil
+            ) {
+                self.allOf = allOf
+                self.noneOf = noneOf
+                self.price = price
+                self.name = name
+            }
+            public enum CodingKeys: String, CodingKey {
+                case allOf
+                case noneOf
+                case price
+                case name
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulationRequest`.
+        public struct PurchasePriceSimulationRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulationRequest/rules`.
+            public var rules: [Components.Schemas.PurchasePriceRule]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulationRequest/offset`.
+            public var offset: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulationRequest/limit`.
+            public var limit: Swift.Int64?
+            /// Creates a new `PurchasePriceSimulationRequest`.
+            ///
+            /// - Parameters:
+            ///   - rules:
+            ///   - offset:
+            ///   - limit:
+            public init(
+                rules: [Components.Schemas.PurchasePriceRule],
+                offset: Swift.Int64? = nil,
+                limit: Swift.Int64? = nil
+            ) {
+                self.rules = rules
+                self.offset = offset
+                self.limit = limit
+            }
+            public enum CodingKeys: String, CodingKey {
+                case rules
+                case offset
+                case limit
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceCount`.
+        public struct PurchasePriceCount: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceCount/sold`.
+            public var sold: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceCount/unsold`.
+            public var unsold: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceCount/total`.
+            public var total: Swift.Int64
+            /// Creates a new `PurchasePriceCount`.
+            ///
+            /// - Parameters:
+            ///   - sold:
+            ///   - unsold:
+            ///   - total:
+            public init(
+                sold: Swift.Int64,
+                unsold: Swift.Int64,
+                total: Swift.Int64
+            ) {
+                self.sold = sold
+                self.unsold = unsold
+                self.total = total
+            }
+            public enum CodingKeys: String, CodingKey {
+                case sold
+                case unsold
+                case total
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceItem`.
+        public struct PurchasePriceItem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceItem/id`.
+            public var id: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceItem/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceItem/sold`.
+            public var sold: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceItem/rules`.
+            public var rules: [Swift.Int64]
+            /// Creates a new `PurchasePriceItem`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - sold:
+            ///   - rules:
+            public init(
+                id: Swift.Int64,
+                name: Swift.String,
+                sold: Swift.Bool,
+                rules: [Swift.Int64]
+            ) {
+                self.id = id
+                self.name = name
+                self.sold = sold
+                self.rules = rules
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case sold
+                case rules
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceRuleOutcome`.
+        public struct PurchasePriceRuleOutcome: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRuleOutcome/rule`.
+            public var rule: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRuleOutcome/name`.
+            public var name: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRuleOutcome/price`.
+            public var price: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRuleOutcome/toWrite`.
+            public var toWrite: Components.Schemas.PurchasePriceCount
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRuleOutcome/alreadySet`.
+            public var alreadySet: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceRuleOutcome/examples`.
+            public var examples: [Components.Schemas.PurchasePriceItem]
+            /// Creates a new `PurchasePriceRuleOutcome`.
+            ///
+            /// - Parameters:
+            ///   - rule:
+            ///   - name:
+            ///   - price:
+            ///   - toWrite:
+            ///   - alreadySet:
+            ///   - examples:
+            public init(
+                rule: Swift.Int64,
+                name: Swift.String? = nil,
+                price: Components.Schemas.Money,
+                toWrite: Components.Schemas.PurchasePriceCount,
+                alreadySet: Swift.Int64,
+                examples: [Components.Schemas.PurchasePriceItem]
+            ) {
+                self.rule = rule
+                self.name = name
+                self.price = price
+                self.toWrite = toWrite
+                self.alreadySet = alreadySet
+                self.examples = examples
+            }
+            public enum CodingKeys: String, CodingKey {
+                case rule
+                case name
+                case price
+                case toWrite
+                case alreadySet
+                case examples
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation`.
+        public struct PurchasePriceSimulation: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/items`.
+            public var items: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/toWrite`.
+            public var toWrite: Components.Schemas.PurchasePriceCount
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/alreadySet`.
+            public var alreadySet: Components.Schemas.PurchasePriceCount
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/unmatched`.
+            public var unmatched: Components.Schemas.PurchasePriceCount
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/ambiguous`.
+            public var ambiguous: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/rules`.
+            public var rules: [Components.Schemas.PurchasePriceRuleOutcome]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/ambiguousItems`.
+            public var ambiguousItems: [Components.Schemas.PurchasePriceItem]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/unmatchedItems`.
+            public var unmatchedItems: [Components.Schemas.PurchasePriceItem]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSimulation/nextOffset`.
+            public var nextOffset: Swift.Int64?
+            /// Creates a new `PurchasePriceSimulation`.
+            ///
+            /// - Parameters:
+            ///   - items:
+            ///   - toWrite:
+            ///   - alreadySet:
+            ///   - unmatched:
+            ///   - ambiguous:
+            ///   - rules:
+            ///   - ambiguousItems:
+            ///   - unmatchedItems:
+            ///   - nextOffset:
+            public init(
+                items: Swift.Int64,
+                toWrite: Components.Schemas.PurchasePriceCount,
+                alreadySet: Components.Schemas.PurchasePriceCount,
+                unmatched: Components.Schemas.PurchasePriceCount,
+                ambiguous: Swift.Int64,
+                rules: [Components.Schemas.PurchasePriceRuleOutcome],
+                ambiguousItems: [Components.Schemas.PurchasePriceItem],
+                unmatchedItems: [Components.Schemas.PurchasePriceItem],
+                nextOffset: Swift.Int64? = nil
+            ) {
+                self.items = items
+                self.toWrite = toWrite
+                self.alreadySet = alreadySet
+                self.unmatched = unmatched
+                self.ambiguous = ambiguous
+                self.rules = rules
+                self.ambiguousItems = ambiguousItems
+                self.unmatchedItems = unmatchedItems
+                self.nextOffset = nextOffset
+            }
+            public enum CodingKeys: String, CodingKey {
+                case items
+                case toWrite
+                case alreadySet
+                case unmatched
+                case ambiguous
+                case rules
+                case ambiguousItems
+                case unmatchedItems
+                case nextOffset
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceApplicationRequest`.
+        public struct PurchasePriceApplicationRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplicationRequest/rules`.
+            public var rules: [Components.Schemas.PurchasePriceRule]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplicationRequest/itemIds`.
+            public var itemIds: [Swift.Int64]?
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplicationRequest/batchSize`.
+            public var batchSize: Swift.Int64?
+            /// Creates a new `PurchasePriceApplicationRequest`.
+            ///
+            /// - Parameters:
+            ///   - rules:
+            ///   - itemIds:
+            ///   - batchSize:
+            public init(
+                rules: [Components.Schemas.PurchasePriceRule],
+                itemIds: [Swift.Int64]? = nil,
+                batchSize: Swift.Int64? = nil
+            ) {
+                self.rules = rules
+                self.itemIds = itemIds
+                self.batchSize = batchSize
+            }
+            public enum CodingKeys: String, CodingKey {
+                case rules
+                case itemIds
+                case batchSize
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceWrite`.
+        public struct PurchasePriceWrite: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceWrite/id`.
+            public var id: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceWrite/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceWrite/sold`.
+            public var sold: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceWrite/rule`.
+            public var rule: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceWrite/before`.
+            public var before: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceWrite/after`.
+            public var after: Components.Schemas.Money?
+            /// Creates a new `PurchasePriceWrite`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - sold:
+            ///   - rule:
+            ///   - before:
+            ///   - after:
+            public init(
+                id: Swift.Int64,
+                name: Swift.String,
+                sold: Swift.Bool,
+                rule: Swift.Int64,
+                before: Components.Schemas.Money? = nil,
+                after: Components.Schemas.Money? = nil
+            ) {
+                self.id = id
+                self.name = name
+                self.sold = sold
+                self.rule = rule
+                self.before = before
+                self.after = after
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case sold
+                case rule
+                case before
+                case after
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceSkip`.
+        public struct PurchasePriceSkip: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSkip/id`.
+            public var id: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceSkip/reason`.
+            public var reason: Swift.String
+            /// Creates a new `PurchasePriceSkip`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - reason:
+            public init(
+                id: Swift.Int64,
+                reason: Swift.String
+            ) {
+                self.id = id
+                self.reason = reason
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case reason
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PurchasePriceApplication`.
+        public struct PurchasePriceApplication: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplication/written`.
+            public var written: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplication/remaining`.
+            public var remaining: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplication/items`.
+            public var items: [Components.Schemas.PurchasePriceWrite]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplication/skipped`.
+            public var skipped: [Components.Schemas.PurchasePriceSkip]
+            /// - Remark: Generated from `#/components/schemas/PurchasePriceApplication/errors`.
+            public var errors: [Components.Schemas.PurchasePriceSkip]
+            /// Creates a new `PurchasePriceApplication`.
+            ///
+            /// - Parameters:
+            ///   - written:
+            ///   - remaining:
+            ///   - items:
+            ///   - skipped:
+            ///   - errors:
+            public init(
+                written: Swift.Int64,
+                remaining: Swift.Int64,
+                items: [Components.Schemas.PurchasePriceWrite],
+                skipped: [Components.Schemas.PurchasePriceSkip],
+                errors: [Components.Schemas.PurchasePriceSkip]
+            ) {
+                self.written = written
+                self.remaining = remaining
+                self.items = items
+                self.skipped = skipped
+                self.errors = errors
+            }
+            public enum CodingKeys: String, CodingKey {
+                case written
+                case remaining
+                case items
+                case skipped
+                case errors
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ItemFromPhotosRequest`.
+        public struct ItemFromPhotosRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ItemFromPhotosRequest/photoIds`.
+            public var photoIds: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/ItemFromPhotosRequest/information`.
+            public var information: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ItemFromPhotosRequest/autoStyle`.
+            public var autoStyle: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/ItemFromPhotosRequest/language`.
+            public var language: Swift.String?
+            /// Creates a new `ItemFromPhotosRequest`.
+            ///
+            /// - Parameters:
+            ///   - photoIds:
+            ///   - information:
+            ///   - autoStyle:
+            ///   - language:
+            public init(
+                photoIds: [Swift.String],
+                information: Swift.String? = nil,
+                autoStyle: Swift.Bool? = nil,
+                language: Swift.String? = nil
+            ) {
+                self.photoIds = photoIds
+                self.information = information
+                self.autoStyle = autoStyle
+                self.language = language
+            }
+            public enum CodingKeys: String, CodingKey {
+                case photoIds
+                case information
+                case autoStyle
+                case language
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActivityItem`.
+        public struct ActivityItem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActivityItem/id`.
+            public var id: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/ActivityItem/title`.
+            public var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ActivityItem/price`.
+            public var price: Components.Schemas.Money?
+            /// Creates a new `ActivityItem`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - title:
+            ///   - price:
+            public init(
+                id: Swift.Int64,
+                title: Swift.String,
+                price: Components.Schemas.Money? = nil
+            ) {
+                self.id = id
+                self.title = title
+                self.price = price
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case title
+                case price
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActivityPriceChange`.
+        public struct ActivityPriceChange: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActivityPriceChange/from`.
+            public var from: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/ActivityPriceChange/to`.
+            public var to: Components.Schemas.Money?
+            /// Creates a new `ActivityPriceChange`.
+            ///
+            /// - Parameters:
+            ///   - from:
+            ///   - to:
+            public init(
+                from: Components.Schemas.Money? = nil,
+                to: Components.Schemas.Money? = nil
+            ) {
+                self.from = from
+                self.to = to
+            }
+            public enum CodingKeys: String, CodingKey {
+                case from
+                case to
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActivityMessage`.
+        public struct ActivityMessage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActivityMessage/conversationId`.
+            public var conversationId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityMessage/buyerLogin`.
+            public var buyerLogin: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityMessage/preview`.
+            public var preview: Swift.String?
+            /// Creates a new `ActivityMessage`.
+            ///
+            /// - Parameters:
+            ///   - conversationId:
+            ///   - buyerLogin:
+            ///   - preview:
+            public init(
+                conversationId: Swift.String? = nil,
+                buyerLogin: Swift.String? = nil,
+                preview: Swift.String? = nil
+            ) {
+                self.conversationId = conversationId
+                self.buyerLogin = buyerLogin
+                self.preview = preview
+            }
+            public enum CodingKeys: String, CodingKey {
+                case conversationId
+                case buyerLogin
+                case preview
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActivityRetrieval`.
+        public struct ActivityRetrieval: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActivityRetrieval/fetchedCount`.
+            public var fetchedCount: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/ActivityRetrieval/processedCount`.
+            public var processedCount: Swift.Int64
+            /// Creates a new `ActivityRetrieval`.
+            ///
+            /// - Parameters:
+            ///   - fetchedCount:
+            ///   - processedCount:
+            public init(
+                fetchedCount: Swift.Int64,
+                processedCount: Swift.Int64
+            ) {
+                self.fetchedCount = fetchedCount
+                self.processedCount = processedCount
+            }
+            public enum CodingKeys: String, CodingKey {
+                case fetchedCount
+                case processedCount
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActivityScenario`.
+        public struct ActivityScenario: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActivityScenario/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ActivityScenario/name`.
+            public var name: Swift.String
+            /// Creates a new `ActivityScenario`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            public init(
+                id: Swift.String,
+                name: Swift.String
+            ) {
+                self.id = id
+                self.name = name
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActivityEvent`.
+        public struct ActivityEvent: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/kind`.
+            public var kind: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/status`.
+            public var status: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/at`.
+            public var at: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/plannedAt`.
+            public var plannedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/origin`.
+            public var origin: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/accountId`.
+            public var accountId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/platform`.
+            public var platform: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/item`.
+            public var item: Components.Schemas.ActivityItem?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/priceChange`.
+            public var priceChange: Components.Schemas.ActivityPriceChange?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/failure`.
+            public var failure: Components.Schemas.ActionFailure?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/cancelReason`.
+            public var cancelReason: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/lateReason`.
+            public var lateReason: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/blockedUntil`.
+            public var blockedUntil: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/message`.
+            public var message: Components.Schemas.ActivityMessage?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/offerStatus`.
+            public var offerStatus: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/retrieval`.
+            public var retrieval: Components.Schemas.ActivityRetrieval?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/scenario`.
+            public var scenario: Components.Schemas.ActivityScenario?
+            /// - Remark: Generated from `#/components/schemas/ActivityEvent/asDraft`.
+            public var asDraft: Swift.Bool?
+            /// Creates a new `ActivityEvent`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - kind:
+            ///   - status:
+            ///   - at:
+            ///   - plannedAt:
+            ///   - origin:
+            ///   - accountId:
+            ///   - platform:
+            ///   - item:
+            ///   - priceChange:
+            ///   - failure:
+            ///   - cancelReason:
+            ///   - lateReason:
+            ///   - blockedUntil:
+            ///   - message:
+            ///   - offerStatus:
+            ///   - retrieval:
+            ///   - scenario:
+            ///   - asDraft:
+            public init(
+                id: Swift.String,
+                kind: Swift.String,
+                status: Swift.String,
+                at: Foundation.Date,
+                plannedAt: Foundation.Date? = nil,
+                origin: Swift.String? = nil,
+                accountId: Swift.String? = nil,
+                platform: Swift.String? = nil,
+                item: Components.Schemas.ActivityItem? = nil,
+                priceChange: Components.Schemas.ActivityPriceChange? = nil,
+                failure: Components.Schemas.ActionFailure? = nil,
+                cancelReason: Swift.String? = nil,
+                lateReason: Swift.String? = nil,
+                blockedUntil: Foundation.Date? = nil,
+                message: Components.Schemas.ActivityMessage? = nil,
+                offerStatus: Swift.String? = nil,
+                retrieval: Components.Schemas.ActivityRetrieval? = nil,
+                scenario: Components.Schemas.ActivityScenario? = nil,
+                asDraft: Swift.Bool? = nil
+            ) {
+                self.id = id
+                self.kind = kind
+                self.status = status
+                self.at = at
+                self.plannedAt = plannedAt
+                self.origin = origin
+                self.accountId = accountId
+                self.platform = platform
+                self.item = item
+                self.priceChange = priceChange
+                self.failure = failure
+                self.cancelReason = cancelReason
+                self.lateReason = lateReason
+                self.blockedUntil = blockedUntil
+                self.message = message
+                self.offerStatus = offerStatus
+                self.retrieval = retrieval
+                self.scenario = scenario
+                self.asDraft = asDraft
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case kind
+                case status
+                case at
+                case plannedAt
+                case origin
+                case accountId
+                case platform
+                case item
+                case priceChange
+                case failure
+                case cancelReason
+                case lateReason
+                case blockedUntil
+                case message
+                case offerStatus
+                case retrieval
+                case scenario
+                case asDraft
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ActivityPage`.
+        public struct ActivityPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ActivityPage/data`.
+            public var data: [Components.Schemas.ActivityEvent]
+            /// - Remark: Generated from `#/components/schemas/ActivityPage/nextCursor`.
+            public var nextCursor: Swift.String?
+            /// Creates a new `ActivityPage`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            ///   - nextCursor:
+            public init(
+                data: [Components.Schemas.ActivityEvent],
+                nextCursor: Swift.String? = nil
+            ) {
+                self.data = data
+                self.nextCursor = nextCursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+                case nextCursor
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/Offer`.
         public struct Offer: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Offer/id`.
+            public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/Offer/price`.
             public var price: Components.Schemas.Money
             /// - Remark: Generated from `#/components/schemas/Offer/originalPrice`.
             public var originalPrice: Components.Schemas.Money
             /// - Remark: Generated from `#/components/schemas/Offer/status`.
             public var status: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Offer/transactionId`.
+            public var transactionId: Swift.String?
             /// Creates a new `Offer`.
             ///
             /// - Parameters:
+            ///   - id:
             ///   - price:
             ///   - originalPrice:
             ///   - status:
+            ///   - transactionId:
             public init(
+                id: Swift.String,
                 price: Components.Schemas.Money,
                 originalPrice: Components.Schemas.Money,
-                status: Swift.String
+                status: Swift.String,
+                transactionId: Swift.String? = nil
             ) {
+                self.id = id
                 self.price = price
                 self.originalPrice = originalPrice
                 self.status = status
+                self.transactionId = transactionId
             }
             public enum CodingKeys: String, CodingKey {
+                case id
                 case price
                 case originalPrice
                 case status
+                case transactionId
             }
         }
         /// - Remark: Generated from `#/components/schemas/Message`.
@@ -1363,6 +3339,8 @@ extension Components {
             public var unread: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Conversation/pinned`.
             public var pinned: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Conversation/aiEnabled`.
+            public var aiEnabled: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Conversation/lastMessage`.
             public var lastMessage: Components.Schemas.Message?
             /// - Remark: Generated from `#/components/schemas/Conversation/lastMessageAt`.
@@ -1379,6 +3357,7 @@ extension Components {
             ///   - buyerId:
             ///   - unread:
             ///   - pinned:
+            ///   - aiEnabled:
             ///   - lastMessage:
             ///   - lastMessageAt:
             ///   - updatedAt:
@@ -1390,6 +3369,7 @@ extension Components {
                 buyerId: Swift.String? = nil,
                 unread: Swift.Bool,
                 pinned: Swift.Bool,
+                aiEnabled: Swift.Bool,
                 lastMessage: Components.Schemas.Message? = nil,
                 lastMessageAt: Foundation.Date? = nil,
                 updatedAt: Foundation.Date
@@ -1401,6 +3381,7 @@ extension Components {
                 self.buyerId = buyerId
                 self.unread = unread
                 self.pinned = pinned
+                self.aiEnabled = aiEnabled
                 self.lastMessage = lastMessage
                 self.lastMessageAt = lastMessageAt
                 self.updatedAt = updatedAt
@@ -1413,6 +3394,7 @@ extension Components {
                 case buyerId
                 case unread
                 case pinned
+                case aiEnabled
                 case lastMessage
                 case lastMessageAt
                 case updatedAt
@@ -1479,6 +3461,88 @@ extension Components {
                 case text
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ConversationItem`.
+        public struct ConversationItem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/id`.
+            public var id: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/sku`.
+            public var sku: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/sold`.
+            public var sold: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/link`.
+            public var link: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/listingId`.
+            public var listingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/price`.
+            public var price: Components.Schemas.Money?
+            /// - Remark: Generated from `#/components/schemas/ConversationItem/transactionIds`.
+            public var transactionIds: [Swift.String]
+            /// Creates a new `ConversationItem`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - sku:
+            ///   - sold:
+            ///   - link:
+            ///   - listingId:
+            ///   - price:
+            ///   - transactionIds:
+            public init(
+                id: Swift.Int64,
+                name: Swift.String,
+                sku: Swift.String? = nil,
+                sold: Swift.Bool,
+                link: Swift.String? = nil,
+                listingId: Swift.String? = nil,
+                price: Components.Schemas.Money? = nil,
+                transactionIds: [Swift.String]
+            ) {
+                self.id = id
+                self.name = name
+                self.sku = sku
+                self.sold = sold
+                self.link = link
+                self.listingId = listingId
+                self.price = price
+                self.transactionIds = transactionIds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case sku
+                case sold
+                case link
+                case listingId
+                case price
+                case transactionIds
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ConversationItemPage`.
+        public struct ConversationItemPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConversationItemPage/data`.
+            public var data: [Components.Schemas.ConversationItem]
+            /// - Remark: Generated from `#/components/schemas/ConversationItemPage/nextCursor`.
+            public var nextCursor: Swift.String?
+            /// Creates a new `ConversationItemPage`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            ///   - nextCursor:
+            public init(
+                data: [Components.Schemas.ConversationItem],
+                nextCursor: Swift.String? = nil
+            ) {
+                self.data = data
+                self.nextCursor = nextCursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+                case nextCursor
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/SendOfferRequest`.
         public struct SendOfferRequest: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SendOfferRequest/price`.
@@ -1500,6 +3564,74 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case price
                 case transactionId
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AnswerOfferRequest`.
+        public struct AnswerOfferRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AnswerOfferRequest/accept`.
+            public var accept: Swift.Bool
+            /// Creates a new `AnswerOfferRequest`.
+            ///
+            /// - Parameters:
+            ///   - accept:
+            public init(accept: Swift.Bool) {
+                self.accept = accept
+            }
+            public enum CodingKeys: String, CodingKey {
+                case accept
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ConversationAiRequest`.
+        public struct ConversationAiRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConversationAiRequest/enabled`.
+            public var enabled: Swift.Bool
+            /// Creates a new `ConversationAiRequest`.
+            ///
+            /// - Parameters:
+            ///   - enabled:
+            public init(enabled: Swift.Bool) {
+                self.enabled = enabled
+            }
+            public enum CodingKeys: String, CodingKey {
+                case enabled
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ShippingExtension`.
+        public struct ShippingExtension: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ShippingExtension/state`.
+            public var state: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ShippingExtension/orderId`.
+            public var orderId: Swift.String?
+            /// Creates a new `ShippingExtension`.
+            ///
+            /// - Parameters:
+            ///   - state:
+            ///   - orderId:
+            public init(
+                state: Swift.String,
+                orderId: Swift.String? = nil
+            ) {
+                self.state = state
+                self.orderId = orderId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case state
+                case orderId
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ShippingExtensionRequest`.
+        public struct ShippingExtensionRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ShippingExtensionRequest/orderId`.
+            public var orderId: Swift.String
+            /// Creates a new `ShippingExtensionRequest`.
+            ///
+            /// - Parameters:
+            ///   - orderId:
+            public init(orderId: Swift.String) {
+                self.orderId = orderId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case orderId
             }
         }
         /// - Remark: Generated from `#/components/schemas/CustomerAddress`.
@@ -1611,6 +3743,64 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case data
                 case nextCursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LabelSettings`.
+        public struct LabelSettings: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LabelSettings/disableAutomaticLabelCreation`.
+            public var disableAutomaticLabelCreation: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/LabelSettings/dropOffType`.
+            public var dropOffType: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LabelSettings/titleType`.
+            public var titleType: Swift.String
+            /// Creates a new `LabelSettings`.
+            ///
+            /// - Parameters:
+            ///   - disableAutomaticLabelCreation:
+            ///   - dropOffType:
+            ///   - titleType:
+            public init(
+                disableAutomaticLabelCreation: Swift.Bool,
+                dropOffType: Swift.String,
+                titleType: Swift.String
+            ) {
+                self.disableAutomaticLabelCreation = disableAutomaticLabelCreation
+                self.dropOffType = dropOffType
+                self.titleType = titleType
+            }
+            public enum CodingKeys: String, CodingKey {
+                case disableAutomaticLabelCreation
+                case dropOffType
+                case titleType
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LabelSettingsUpdateRequest`.
+        public struct LabelSettingsUpdateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LabelSettingsUpdateRequest/disableAutomaticLabelCreation`.
+            public var disableAutomaticLabelCreation: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/LabelSettingsUpdateRequest/dropOffType`.
+            public var dropOffType: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LabelSettingsUpdateRequest/titleType`.
+            public var titleType: Swift.String
+            /// Creates a new `LabelSettingsUpdateRequest`.
+            ///
+            /// - Parameters:
+            ///   - disableAutomaticLabelCreation:
+            ///   - dropOffType:
+            ///   - titleType:
+            public init(
+                disableAutomaticLabelCreation: Swift.Bool,
+                dropOffType: Swift.String,
+                titleType: Swift.String
+            ) {
+                self.disableAutomaticLabelCreation = disableAutomaticLabelCreation
+                self.dropOffType = dropOffType
+                self.titleType = titleType
+            }
+            public enum CodingKeys: String, CodingKey {
+                case disableAutomaticLabelCreation
+                case dropOffType
+                case titleType
             }
         }
         /// - Remark: Generated from `#/components/schemas/OrderLabel`.
@@ -1840,6 +4030,403 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case data
                 case nextCursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/OrderInvoice`.
+        public struct OrderInvoice: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/OrderInvoice/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OrderInvoice/number`.
+            public var number: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OrderInvoice/orderId`.
+            public var orderId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OrderInvoice/status`.
+            public var status: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OrderInvoice/issueDate`.
+            public var issueDate: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/OrderInvoice/total`.
+            public var total: Components.Schemas.Money
+            /// - Remark: Generated from `#/components/schemas/OrderInvoice/pdfUrl`.
+            public var pdfUrl: Swift.String?
+            /// Creates a new `OrderInvoice`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - number:
+            ///   - orderId:
+            ///   - status:
+            ///   - issueDate:
+            ///   - total:
+            ///   - pdfUrl:
+            public init(
+                id: Swift.String,
+                number: Swift.String,
+                orderId: Swift.String,
+                status: Swift.String,
+                issueDate: Foundation.Date,
+                total: Components.Schemas.Money,
+                pdfUrl: Swift.String? = nil
+            ) {
+                self.id = id
+                self.number = number
+                self.orderId = orderId
+                self.status = status
+                self.issueDate = issueDate
+                self.total = total
+                self.pdfUrl = pdfUrl
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case number
+                case orderId
+                case status
+                case issueDate
+                case total
+                case pdfUrl
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CountRange`.
+        public struct CountRange: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CountRange/min`.
+            public var min: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/CountRange/max`.
+            public var max: Swift.Int64?
+            /// Creates a new `CountRange`.
+            ///
+            /// - Parameters:
+            ///   - min:
+            ///   - max:
+            public init(
+                min: Swift.Int64? = nil,
+                max: Swift.Int64? = nil
+            ) {
+                self.min = min
+                self.max = max
+            }
+            public enum CodingKeys: String, CodingKey {
+                case min
+                case max
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/DateRange`.
+        public struct DateRange: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/DateRange/from`.
+            public var from: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/DateRange/to`.
+            public var to: Foundation.Date?
+            /// Creates a new `DateRange`.
+            ///
+            /// - Parameters:
+            ///   - from:
+            ///   - to:
+            public init(
+                from: Foundation.Date? = nil,
+                to: Foundation.Date? = nil
+            ) {
+                self.from = from
+                self.to = to
+            }
+            public enum CodingKeys: String, CodingKey {
+                case from
+                case to
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TimeRange`.
+        public struct TimeRange: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TimeRange/from`.
+            public var from: Swift.String
+            /// - Remark: Generated from `#/components/schemas/TimeRange/to`.
+            public var to: Swift.String
+            /// Creates a new `TimeRange`.
+            ///
+            /// - Parameters:
+            ///   - from:
+            ///   - to:
+            public init(
+                from: Swift.String,
+                to: Swift.String
+            ) {
+                self.from = from
+                self.to = to
+            }
+            public enum CodingKeys: String, CodingKey {
+                case from
+                case to
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria`.
+        public struct SavedFilterCriteria: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/accountIds`.
+            public var accountIds: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/platforms`.
+            public var platforms: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/transactionType`.
+            public var transactionType: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/categoryIds`.
+            public var categoryIds: [Swift.Int64]?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/brandIds`.
+            public var brandIds: [Swift.Int64]?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/sizeIds`.
+            public var sizeIds: [Swift.Int64]?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/labelIds`.
+            public var labelIds: [Swift.Int64]?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/estimatedPrice`.
+            public var estimatedPrice: Components.Schemas.MoneyRange?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/favoritesCount`.
+            public var favoritesCount: Components.Schemas.CountRange?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/viewsCount`.
+            public var viewsCount: Components.Schemas.CountRange?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/purchaseDate`.
+            public var purchaseDate: Components.Schemas.DateRange?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/sellingDate`.
+            public var sellingDate: Components.Schemas.DateRange?
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCriteria/timeRanges`.
+            public var timeRanges: [Components.Schemas.TimeRange]?
+            /// Creates a new `SavedFilterCriteria`.
+            ///
+            /// - Parameters:
+            ///   - accountIds:
+            ///   - platforms:
+            ///   - transactionType:
+            ///   - categoryIds:
+            ///   - brandIds:
+            ///   - sizeIds:
+            ///   - labelIds:
+            ///   - estimatedPrice:
+            ///   - favoritesCount:
+            ///   - viewsCount:
+            ///   - purchaseDate:
+            ///   - sellingDate:
+            ///   - timeRanges:
+            public init(
+                accountIds: [Swift.String]? = nil,
+                platforms: [Swift.String]? = nil,
+                transactionType: Swift.String? = nil,
+                categoryIds: [Swift.Int64]? = nil,
+                brandIds: [Swift.Int64]? = nil,
+                sizeIds: [Swift.Int64]? = nil,
+                labelIds: [Swift.Int64]? = nil,
+                estimatedPrice: Components.Schemas.MoneyRange? = nil,
+                favoritesCount: Components.Schemas.CountRange? = nil,
+                viewsCount: Components.Schemas.CountRange? = nil,
+                purchaseDate: Components.Schemas.DateRange? = nil,
+                sellingDate: Components.Schemas.DateRange? = nil,
+                timeRanges: [Components.Schemas.TimeRange]? = nil
+            ) {
+                self.accountIds = accountIds
+                self.platforms = platforms
+                self.transactionType = transactionType
+                self.categoryIds = categoryIds
+                self.brandIds = brandIds
+                self.sizeIds = sizeIds
+                self.labelIds = labelIds
+                self.estimatedPrice = estimatedPrice
+                self.favoritesCount = favoritesCount
+                self.viewsCount = viewsCount
+                self.purchaseDate = purchaseDate
+                self.sellingDate = sellingDate
+                self.timeRanges = timeRanges
+            }
+            public enum CodingKeys: String, CodingKey {
+                case accountIds
+                case platforms
+                case transactionType
+                case categoryIds
+                case brandIds
+                case sizeIds
+                case labelIds
+                case estimatedPrice
+                case favoritesCount
+                case viewsCount
+                case purchaseDate
+                case sellingDate
+                case timeRanges
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedFilter`.
+        public struct SavedFilter: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedFilter/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SavedFilter/criteria`.
+            public var criteria: Components.Schemas.SavedFilterCriteria
+            /// Creates a new `SavedFilter`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - criteria:
+            public init(
+                id: Swift.String,
+                criteria: Components.Schemas.SavedFilterCriteria
+            ) {
+                self.id = id
+                self.criteria = criteria
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case criteria
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedFilterPage`.
+        public struct SavedFilterPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedFilterPage/data`.
+            public var data: [Components.Schemas.SavedFilter]
+            /// - Remark: Generated from `#/components/schemas/SavedFilterPage/nextCursor`.
+            public var nextCursor: Swift.String?
+            /// Creates a new `SavedFilterPage`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            ///   - nextCursor:
+            public init(
+                data: [Components.Schemas.SavedFilter],
+                nextCursor: Swift.String? = nil
+            ) {
+                self.data = data
+                self.nextCursor = nextCursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+                case nextCursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedFilterCreateRequest`.
+        public struct SavedFilterCreateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedFilterCreateRequest/criteria`.
+            public var criteria: Components.Schemas.SavedFilterCriteria
+            /// Creates a new `SavedFilterCreateRequest`.
+            ///
+            /// - Parameters:
+            ///   - criteria:
+            public init(criteria: Components.Schemas.SavedFilterCriteria) {
+                self.criteria = criteria
+            }
+            public enum CodingKeys: String, CodingKey {
+                case criteria
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedFilterUpdateRequest`.
+        public struct SavedFilterUpdateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedFilterUpdateRequest/criteria`.
+            public var criteria: Components.Schemas.SavedFilterCriteria
+            /// Creates a new `SavedFilterUpdateRequest`.
+            ///
+            /// - Parameters:
+            ///   - criteria:
+            public init(criteria: Components.Schemas.SavedFilterCriteria) {
+                self.criteria = criteria
+            }
+            public enum CodingKeys: String, CodingKey {
+                case criteria
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FileUploadRequest`.
+        public struct FileUploadRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FileUploadRequest/filename`.
+            public var filename: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FileUploadRequest/contentType`.
+            public var contentType: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FileUploadRequest/size`.
+            public var size: Swift.Int64
+            /// Creates a new `FileUploadRequest`.
+            ///
+            /// - Parameters:
+            ///   - filename:
+            ///   - contentType:
+            ///   - size:
+            public init(
+                filename: Swift.String,
+                contentType: Swift.String,
+                size: Swift.Int64
+            ) {
+                self.filename = filename
+                self.contentType = contentType
+                self.size = size
+            }
+            public enum CodingKeys: String, CodingKey {
+                case filename
+                case contentType
+                case size
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FileUpload`.
+        public struct FileUpload: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FileUpload/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FileUpload/uploadUrl`.
+            public var uploadUrl: Swift.String
+            /// Creates a new `FileUpload`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - uploadUrl:
+            public init(
+                id: Swift.String,
+                uploadUrl: Swift.String
+            ) {
+                self.id = id
+                self.uploadUrl = uploadUrl
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case uploadUrl
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FileImportRequest`.
+        public struct FileImportRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FileImportRequest/url`.
+            public var url: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FileImportRequest/filename`.
+            public var filename: Swift.String?
+            /// Creates a new `FileImportRequest`.
+            ///
+            /// - Parameters:
+            ///   - url:
+            ///   - filename:
+            public init(
+                url: Swift.String,
+                filename: Swift.String? = nil
+            ) {
+                self.url = url
+                self.filename = filename
+            }
+            public enum CodingKeys: String, CodingKey {
+                case url
+                case filename
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/File`.
+        public struct File: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/File/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/File/status`.
+            public var status: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/File/url`.
+            public var url: Swift.String
+            /// - Remark: Generated from `#/components/schemas/File/createdAt`.
+            public var createdAt: Foundation.Date
+            /// Creates a new `File`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - status:
+            ///   - url:
+            ///   - createdAt:
+            public init(
+                id: Swift.String,
+                status: Swift.String? = nil,
+                url: Swift.String,
+                createdAt: Foundation.Date
+            ) {
+                self.id = id
+                self.status = status
+                self.url = url
+                self.createdAt = createdAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case status
+                case url
+                case createdAt
             }
         }
         /// - Remark: Generated from `#/components/schemas/CatalogCategory`.
@@ -2772,6 +5359,299 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiPhotoTypeOffer`.
+        public struct AiPhotoTypeOffer: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiPhotoTypeOffer/type`.
+            public var _type: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiPhotoTypeOffer/credits`.
+            public var credits: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/AiPhotoTypeOffer/aiGenerated`.
+            public var aiGenerated: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AiPhotoTypeOffer/worn`.
+            public var worn: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AiPhotoTypeOffer/available`.
+            public var available: Swift.Bool
+            /// Creates a new `AiPhotoTypeOffer`.
+            ///
+            /// - Parameters:
+            ///   - _type:
+            ///   - credits:
+            ///   - aiGenerated:
+            ///   - worn:
+            ///   - available:
+            public init(
+                _type: Swift.String,
+                credits: Swift.Int64,
+                aiGenerated: Swift.Bool,
+                worn: Swift.Bool,
+                available: Swift.Bool
+            ) {
+                self._type = _type
+                self.credits = credits
+                self.aiGenerated = aiGenerated
+                self.worn = worn
+                self.available = available
+            }
+            public enum CodingKeys: String, CodingKey {
+                case _type = "type"
+                case credits
+                case aiGenerated
+                case worn
+                case available
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiPhotoOffer`.
+        public struct AiPhotoOffer: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiPhotoOffer/types`.
+            public var types: [Components.Schemas.AiPhotoTypeOffer]
+            /// - Remark: Generated from `#/components/schemas/AiPhotoOffer/consentGiven`.
+            public var consentGiven: Swift.Bool
+            /// Creates a new `AiPhotoOffer`.
+            ///
+            /// - Parameters:
+            ///   - types:
+            ///   - consentGiven:
+            public init(
+                types: [Components.Schemas.AiPhotoTypeOffer],
+                consentGiven: Swift.Bool
+            ) {
+                self.types = types
+                self.consentGiven = consentGiven
+            }
+            public enum CodingKeys: String, CodingKey {
+                case types
+                case consentGiven
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiPhotoCreateRequest`.
+        public struct AiPhotoCreateRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiPhotoCreateRequest/itemId`.
+            public var itemId: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/AiPhotoCreateRequest/sourceFileId`.
+            public var sourceFileId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiPhotoCreateRequest/type`.
+            public var _type: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiPhotoCreateRequest/instructions`.
+            public var instructions: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AiPhotoCreateRequest/backgroundId`.
+            public var backgroundId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AiPhotoCreateRequest/requestId`.
+            public var requestId: Swift.String?
+            /// Creates a new `AiPhotoCreateRequest`.
+            ///
+            /// - Parameters:
+            ///   - itemId:
+            ///   - sourceFileId:
+            ///   - _type:
+            ///   - instructions:
+            ///   - backgroundId:
+            ///   - requestId:
+            public init(
+                itemId: Swift.Int64,
+                sourceFileId: Swift.String,
+                _type: Swift.String,
+                instructions: Swift.String? = nil,
+                backgroundId: Swift.String? = nil,
+                requestId: Swift.String? = nil
+            ) {
+                self.itemId = itemId
+                self.sourceFileId = sourceFileId
+                self._type = _type
+                self.instructions = instructions
+                self.backgroundId = backgroundId
+                self.requestId = requestId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case itemId
+                case sourceFileId
+                case _type = "type"
+                case instructions
+                case backgroundId
+                case requestId
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiPhoto`.
+        public struct AiPhoto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/itemId`.
+            public var itemId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/sourceFileId`.
+            public var sourceFileId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/type`.
+            public var _type: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/instructions`.
+            public var instructions: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/credits`.
+            public var credits: Swift.Int64
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/status`.
+            public var status: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/failureReason`.
+            public var failureReason: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/photo`.
+            public var photo: Components.Schemas.File?
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/aiGenerated`.
+            public var aiGenerated: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/conditionChecked`.
+            public var conditionChecked: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/backgroundId`.
+            public var backgroundId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/createdAt`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/AiPhoto/closedAt`.
+            public var closedAt: Foundation.Date?
+            /// Creates a new `AiPhoto`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - itemId:
+            ///   - sourceFileId:
+            ///   - _type:
+            ///   - instructions:
+            ///   - credits:
+            ///   - status:
+            ///   - failureReason:
+            ///   - photo:
+            ///   - aiGenerated:
+            ///   - conditionChecked:
+            ///   - backgroundId:
+            ///   - createdAt:
+            ///   - closedAt:
+            public init(
+                id: Swift.String,
+                itemId: Swift.Int64? = nil,
+                sourceFileId: Swift.String,
+                _type: Swift.String,
+                instructions: Swift.String? = nil,
+                credits: Swift.Int64,
+                status: Swift.String,
+                failureReason: Swift.String? = nil,
+                photo: Components.Schemas.File? = nil,
+                aiGenerated: Swift.Bool,
+                conditionChecked: Swift.Bool,
+                backgroundId: Swift.String? = nil,
+                createdAt: Foundation.Date,
+                closedAt: Foundation.Date? = nil
+            ) {
+                self.id = id
+                self.itemId = itemId
+                self.sourceFileId = sourceFileId
+                self._type = _type
+                self.instructions = instructions
+                self.credits = credits
+                self.status = status
+                self.failureReason = failureReason
+                self.photo = photo
+                self.aiGenerated = aiGenerated
+                self.conditionChecked = conditionChecked
+                self.backgroundId = backgroundId
+                self.createdAt = createdAt
+                self.closedAt = closedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case itemId
+                case sourceFileId
+                case _type = "type"
+                case instructions
+                case credits
+                case status
+                case failureReason
+                case photo
+                case aiGenerated
+                case conditionChecked
+                case backgroundId
+                case createdAt
+                case closedAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiPhotoPage`.
+        public struct AiPhotoPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiPhotoPage/data`.
+            public var data: [Components.Schemas.AiPhoto]
+            /// - Remark: Generated from `#/components/schemas/AiPhotoPage/nextCursor`.
+            public var nextCursor: Swift.String?
+            /// Creates a new `AiPhotoPage`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            ///   - nextCursor:
+            public init(
+                data: [Components.Schemas.AiPhoto],
+                nextCursor: Swift.String? = nil
+            ) {
+                self.data = data
+                self.nextCursor = nextCursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+                case nextCursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiRepublicationBackground`.
+        public struct AiRepublicationBackground: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiRepublicationBackground/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiRepublicationBackground/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiRepublicationBackground/category`.
+            public var category: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AiRepublicationBackground/imageUrl`.
+            public var imageUrl: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AiRepublicationBackground/thumbnailUrl`.
+            public var thumbnailUrl: Swift.String?
+            /// Creates a new `AiRepublicationBackground`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - category:
+            ///   - imageUrl:
+            ///   - thumbnailUrl:
+            public init(
+                id: Swift.String,
+                name: Swift.String,
+                category: Swift.String? = nil,
+                imageUrl: Swift.String,
+                thumbnailUrl: Swift.String? = nil
+            ) {
+                self.id = id
+                self.name = name
+                self.category = category
+                self.imageUrl = imageUrl
+                self.thumbnailUrl = thumbnailUrl
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case category
+                case imageUrl
+                case thumbnailUrl
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AiRepublicationBackgroundPage`.
+        public struct AiRepublicationBackgroundPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AiRepublicationBackgroundPage/data`.
+            public var data: [Components.Schemas.AiRepublicationBackground]
+            /// - Remark: Generated from `#/components/schemas/AiRepublicationBackgroundPage/nextCursor`.
+            public var nextCursor: Swift.String?
+            /// Creates a new `AiRepublicationBackgroundPage`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            ///   - nextCursor:
+            public init(
+                data: [Components.Schemas.AiRepublicationBackground],
+                nextCursor: Swift.String? = nil
+            ) {
+                self.data = data
+                self.nextCursor = nextCursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+                case nextCursor
             }
         }
     }

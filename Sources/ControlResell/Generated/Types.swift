@@ -24,6 +24,76 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/public/v1/me`.
     /// - Remark: Generated from `#/paths//api/public/v1/me/get(getMe)`.
     func getMe(_ input: Operations.GetMe.Input) async throws -> Operations.GetMe.Output
+    /// Change the seller's username or language
+    ///
+    /// Changes the seller's username (the pseudonym the app shows in its rankings) or the language of their account (the one their notifications and e-mails are written in), as the app's Settings change them. A field left out keeps its value; neither can be cleared. The username is 3 to 12 letters without accent, digits, `-` or `_` (`users_username_invalid` otherwise); the language one of de, en, es, fr, it, nl, pl, pt (`users_language_invalid` otherwise); nothing is written then. An app where the seller picked a language by hand keeps showing that one. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/me`.
+    /// - Remark: Generated from `#/paths//api/public/v1/me/patch(updateMe)`.
+    func updateMe(_ input: Operations.UpdateMe.Input) async throws -> Operations.UpdateMe.Output
+    /// Read the seller's subscription
+    ///
+    /// The seller's subscription: its state and dates (trial, renewal, scheduled cancellation or pause), the plans and add-ons held, each limit with what is used, and the features included. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/subscription`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/get(getSubscription)`.
+    func getSubscription(_ input: Operations.GetSubscription.Input) async throws -> Operations.GetSubscription.Output
+    /// Cancel the subscription at the end of the period paid
+    ///
+    /// Cancels the seller's subscription as the app's cancellation confirms it, with the reason the seller picked: it ends at the end of the period paid (during a pause, just before the planned resume), the accounts keep running until then, and a confirmation e-mail is sent. Nothing is refunded, no discount is offered. `DELETE /subscription/cancellation` withdraws it until that date. Sent again while it is set, it changes nothing. Refused like on the app's Subscription page, nothing changed: 409 `subscriptions_none` (no live subscription), `subscriptions_contact_support` (several). Also 409 `subscriptions_request_in_progress` (another subscription request of the seller is running: ask again) and `subscriptions_period_end_unsettled` (the new billing cycle is still being created: ask again in a minute). The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/subscription/cancellation`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/cancellation/put(cancelSubscription)`.
+    func cancelSubscription(_ input: Operations.CancelSubscription.Input) async throws -> Operations.CancelSubscription.Output
+    /// Withdraw the scheduled cancellation
+    ///
+    /// Withdraws the scheduled cancellation of the seller's subscription, as « Annuler ma résiliation » in the app, as long as its date has not passed: every end set on the live subscription is lifted, one set outside the app included, and it renews again (`PAUSED` stays paused, `GRACE_PERIOD` stays unpaid). Nothing is billed now. Without a scheduled cancellation, nothing changes. The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/subscription/cancellation`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/cancellation/delete(undoSubscriptionCancellation)`.
+    func undoSubscriptionCancellation(_ input: Operations.UndoSubscriptionCancellation.Input) async throws -> Operations.UndoSubscriptionCancellation.Output
+    /// Pause the subscription for 1 or 2 months
+    ///
+    /// Pauses the seller's subscription as « Mettre en pause » in the app: the pause starts at the end of the period paid (until then the state stays `ACTIVE`, with `pauseStartsAt` and `resumesAt`), then 1 or 2 months go without an invoice, the marketplace accounts are disconnected and the AI stops; stock, listings and settings are kept, and billing resumes on its own at `resumesAt`. Only a plainly active monthly subscription is paused: in a trial, unpaid, cancelling, annual, or already paused or about to be, it is refused (409 `subscriptions_not_pausable`), except the same pause sent again, answered as set; another length than 1 or 2 months is refused (400 `subscriptions_invalid_pause_duration`). Refused like on the app's Subscription page, nothing changed: 409 `subscriptions_none` (no live subscription), `subscriptions_contact_support` (several). The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/subscription/pause`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/pause/put(pauseSubscription)`.
+    func pauseSubscription(_ input: Operations.PauseSubscription.Input) async throws -> Operations.PauseSubscription.Output
+    /// End the pause, or cancel it before it starts
+    ///
+    /// Ends the pause of the seller's subscription, as the app does: a pause that has not started yet is cancelled (« Annuler la pause »), nothing is billed; a running pause ends now (« Reprendre maintenant »): **a new cycle starts today and is billed in full today**, and the marketplace accounts are reconnected by the seller. Refused while a cancellation made during the pause stands (409 `subscriptions_resume_not_allowed`: withdraw it first). Without a pause, nothing changes. The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/subscription/pause`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/pause/delete(resumeSubscription)`.
+    func resumeSubscription(_ input: Operations.ResumeSubscription.Input) async throws -> Operations.ResumeSubscription.Output
+    /// Read the seller's goals
+    ///
+    /// The seller's goals, as Settings › My goals shows them in the app. A goal is `null` until set, never a zero: `monthlyRevenue`, the revenue to reach each calendar month, an amount in `EUR` from 1 to 1,000,000; `dailyPublications`, the publications to reach each day, a whole number from 1 to 500. They only change what the app's goal widgets show: nothing is published or sent. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/goals`.
+    /// - Remark: Generated from `#/paths//api/public/v1/goals/get(getGoals)`.
+    func getGoals(_ input: Operations.GetGoals.Input) async throws -> Operations.GetGoals.Output
+    /// Change the seller's goals
+    ///
+    /// Changes the seller's goals, as Settings › My goals saves them in the app, with a JSON merge patch: a goal left out keeps its value, a goal set to `null` is cleared. A goal is `null` until set, never a zero: `monthlyRevenue`, the revenue to reach each calendar month, an amount in `EUR` from 1 to 1,000,000; `dailyPublications`, the publications to reach each day, a whole number from 1 to 500. They only change what the app's goal widgets show: nothing is published or sent. A goal out of its bounds is refused (`invalid_goal`, `params.field`) and nothing is written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/goals`.
+    /// - Remark: Generated from `#/paths//api/public/v1/goals/patch(updateGoals)`.
+    func updateGoals(_ input: Operations.UpdateGoals.Input) async throws -> Operations.UpdateGoals.Output
+    /// Read the seller's notification settings
+    ///
+    /// The seller's notification settings, as Settings › Notifications shows them in the app. `switches` lists every notification type by name (`SOLD_ITEM`, `NEW_MESSAGE`, `DAILY_RECAP`…), `true` when it is on; a type the seller never switched is on. `dailyRecapHour` is the hour, in Paris, of the recap of the day: `20`, `21`, `22`, `23`, or `0` for midnight (the default). `accountIds` is `null` for every account (one added later included), or the accounts whose notifications the seller receives (empty: none, the recaps included); a notification of no account is sent whatever it says. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/notifications/settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/notifications/settings/get(getNotificationSettings)`.
+    func getNotificationSettings(_ input: Operations.GetNotificationSettings.Input) async throws -> Operations.GetNotificationSettings.Output
+    /// Change the seller's notification settings
+    ///
+    /// Changes the seller's notification settings, as Settings › Notifications saves them in the app, with a JSON merge patch: a field left out keeps its value, and so does a type left out of `switches`; `accountIds: null` goes back to every account. `switches` lists every notification type by name (`SOLD_ITEM`, `NEW_MESSAGE`, `DAILY_RECAP`…), `true` when it is on; a type the seller never switched is on. `dailyRecapHour` is the hour, in Paris, of the recap of the day: `20`, `21`, `22`, `23`, or `0` for midnight (the default). `accountIds` is `null` for every account (one added later included), or the accounts whose notifications the seller receives (empty: none, the recaps included); a notification of no account is sent whatever it says. The save is queued and written within seconds: the answer is the settings as they read once it is. An hour that is not one of the choices is refused (`notification_preferences_recap_hour_invalid`), an account that is not the seller's too (404 `notification_preferences_account_not_found`); nothing is written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/notifications/settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/notifications/settings/patch(updateNotificationSettings)`.
+    func updateNotificationSettings(_ input: Operations.UpdateNotificationSettings.Input) async throws -> Operations.UpdateNotificationSettings.Output
     /// List the seller's marketplace accounts
     ///
     /// The marketplace accounts (Vinted, eBay…) connected to the seller's ControlResell, one page at a time. Requires `accounts:read`.
@@ -38,6 +108,41 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/public/v1/accounts/{id}`.
     /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/get(getAccount)`.
     func getAccount(_ input: Operations.GetAccount.Input) async throws -> Operations.GetAccount.Output
+    /// Delete a marketplace account
+    ///
+    /// Deletes one of the seller's marketplace accounts from ControlResell, exactly as the app's « Supprimer » on the accounts screen and the MCP tool `delete_account` do. `name` must be the account's `name` as `GET /accounts/{id}` gives it, letter for letter and case included (spaces around it ignored): absent or written otherwise, nothing is deleted (`422 account_name_mismatch`). An account without a name, or with the same name as another of the seller's accounts on the same platform, is not deleted this way (`422 account_name_not_distinct`): the seller deletes it in the app. It cannot be undone: ControlResell no longer publishes, republishes nor answers anything on the account, and its scheduled publications and republications are cancelled (the transfers of its items to another account are kept); its listings stay online on the marketplace, but the stock and the statistics no longer follow them; its items stay in the stock and can be transferred to another account. Connecting the account again makes a new account. No `Idempotency-Key` is needed: a second call is a 404. Requires `accounts:delete`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/accounts/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/delete(deleteAccount)`.
+    func deleteAccount(_ input: Operations.DeleteAccount.Input) async throws -> Operations.DeleteAccount.Output
+    /// Unlock a locked marketplace account
+    ///
+    /// Unlocks one of the seller's marketplace accounts whose `status` is `LOCKED`, exactly as the app's « unlock » button and the MCP tool `unlock_account` do. The account goes back to `CONNECTED` and ControlResell works on it again. If the marketplace really locked or banned it, the next connection locks it again. An account that is not `LOCKED` is refused (`409 account_not_locked`, its status in `params.status`), and so is an unlock while the seller's subscription is paused (`409 subscriptions_paused`) or cannot be checked (`503 subscriptions_state_unavailable`): nothing is done. An account deleted while it was being unlocked is a `404 account_not_found`. When the connector was asked but the status of the account, still there, could not be saved, the answer is `500 account_status_not_saved`: read the account again before retrying. No `Idempotency-Key` is needed: a second call is a `409 account_not_locked`. Requires `accounts:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/accounts/{id}/lock`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/lock/delete(unlockAccount)`.
+    func unlockAccount(_ input: Operations.UnlockAccount.Input) async throws -> Operations.UnlockAccount.Output
+    /// Lift the listing restriction of a marketplace account
+    ///
+    /// Lifts the listing restriction ControlResell still holds on one of the seller's marketplace accounts (`restrictedUntil` in the future), exactly as the app's « lift the restriction » button and the MCP tool `clear_account_restriction` do, when the marketplace has already lifted it on its side (an appeal won, say). Publishing resumes on the account if its `status` is `CONNECTED`: lifting it reconnects nothing. If the marketplace still restricts it, the next publication fails and the restriction comes back on its own. No restriction running (none, or a `restrictedUntil` already past) is refused (`409 account_not_restricted`), nothing written. No `Idempotency-Key` is needed: a second call is that 409. Requires `accounts:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/accounts/{id}/restriction`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/restriction/delete(liftAccountRestriction)`.
+    func liftAccountRestriction(_ input: Operations.LiftAccountRestriction.Input) async throws -> Operations.LiftAccountRestriction.Output
+    /// Read the Vitrine of a Vinted account
+    ///
+    /// The Vitrine of one of the seller's Vinted accounts, as the app's accounts page shows it: whether it runs and until when, the automatic Vitrine, whether the app's button can buy one now, and the history with what each one cost. The Vitrine (closet promotion) puts up to 15 listings of a Vinted account at the top of Vinted's catalogue for 7 days, for a price Vinted sets for each seller and charges to the seller. The state is the one last read from Vinted (`readAt`): `active` is `null` when it is unknown, never « not in the Vitrine ». An account that is not Vinted is refused (`closet_promotion_refused`, `params.reason` = `NOT_SUPPORTED`). No price of the next Vitrine: the app shows none before the purchase. Requires `accounts:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/accounts/{id}/closet-promotion`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/closet-promotion/get(getClosetPromotion)`.
+    func getClosetPromotion(_ input: Operations.GetClosetPromotion.Input) async throws -> Operations.GetClosetPromotion.Output
+    /// Switch the automatic Vitrine of a Vinted account on or off
+    ///
+    /// Switches the automatic Vitrine of one of the seller's Vinted accounts on (`enabled: true`) or off (`enabled: false`), like the switch of « Vitrine automatique » in the app. On, ControlResell buys a new Vitrine at the end of each one, between 8 h and 21 h (Paris), charged to the seller by Vinted at its price of the day: switching it on with no Vitrine running can buy one within the hour. On needs a Business plan or above (`closet_promotion_auto_requires_business`, nothing written) and clears a suspension after a payment failure, even when it is already on, so the purchases start again; off is always allowed and clears it too. Outside a suspension, sending the same value again changes nothing. The Vitrine (closet promotion) puts up to 15 listings of a Vinted account at the top of Vinted's catalogue for 7 days, for a price Vinted sets for each seller and charges to the seller. The state is the one last read from Vinted (`readAt`): `active` is `null` when it is unknown, never « not in the Vitrine ». An account that is not Vinted is refused (`closet_promotion_refused`, `params.reason` = `NOT_SUPPORTED`). Requires `closet_promotion:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/accounts/{id}/closet-promotion/auto`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/closet-promotion/auto/put(setClosetPromotionAuto)`.
+    func setClosetPromotionAuto(_ input: Operations.SetClosetPromotionAuto.Input) async throws -> Operations.SetClosetPromotionAuto.Output
     /// List the seller's items
     ///
     /// The items of the seller's stock, most recently created first, one page at a time: pass the `nextCursor` of a page as `cursor` to read the next one, with the same filters. Requires `items:read`.
@@ -47,7 +152,7 @@ public protocol APIProtocol: Sendable {
     func listItems(_ input: Operations.ListItems.Input) async throws -> Operations.ListItems.Output
     /// Create an item in the seller's stock
     ///
-    /// Creates one item in the seller's ControlResell stock, unsold unless `sold` says otherwise, without publishing it: publish it with `POST /items/{id}/publish`. Only `name` is required. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library: another seller's, or an unknown one, is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write` and an `Idempotency-Key`.
+    /// Creates one item in the seller's ControlResell stock, unsold unless `sold` says otherwise, without publishing it: publish it with `POST /items/{id}/publish`. Only `name` is required. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library (`POST /files`): another seller's, an unknown one, or one whose bytes were never sent is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write` and an `Idempotency-Key`.
     ///
     /// - Remark: HTTP `POST /api/public/v1/items`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/post(createItem)`.
@@ -61,14 +166,14 @@ public protocol APIProtocol: Sendable {
     func getItem(_ input: Operations.GetItem.Input) async throws -> Operations.GetItem.Output
     /// Change an item of the seller's stock
     ///
-    /// Changes one item of the seller's stock with a JSON merge patch: a field left out keeps its value, a field set to `null` is cleared (not `name`, `sold`, nor a list: send `[]` to empty a list), a list replaces the whole list. It changes the item in ControlResell only, not its listings on the marketplaces. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library: another seller's, or an unknown one, is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write`.
+    /// Changes one item of the seller's stock with a JSON merge patch: a field left out keeps its value, a field set to `null` is cleared (not `name`, `sold`, nor a list: send `[]` to empty a list), a list replaces the whole list. A change of what a listing shows reaches the item's listings online about a minute later, as a save in the app: the whole listing on Vinted, the title, the description and the price on eBay, and on Leboncoin a change of the title, the description or the price only; `POST /items/{id}/update-listings` sends the item to them again. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library (`POST /files`): another seller's, an unknown one, or one whose bytes were never sent is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write`.
     ///
     /// - Remark: HTTP `PATCH /api/public/v1/items/{id}`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/patch(updateItem)`.
     func updateItem(_ input: Operations.UpdateItem.Input) async throws -> Operations.UpdateItem.Output
     /// Delete an item from the seller's stock
     ///
-    /// Deletes one item of the seller's stock, with its photos links, labels and history. An item still online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without ControlResell. Requires `items:write`.
+    /// Deletes one item of the seller's stock, with its photos links, labels and history. An item still online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without ControlResell; delete them first with `DELETE /items/{id}/listings/{listingId}`. Requires `items:write`.
     ///
     /// - Remark: HTTP `DELETE /api/public/v1/items/{id}`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/delete(deleteItem)`.
@@ -80,6 +185,34 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/public/v1/items/{id}/listings`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/listings/get(listItemListings)`.
     func listItemListings(_ input: Operations.ListItemListings.Input) async throws -> Operations.ListItemListings.Output
+    /// Delete one listing of an item from its marketplace
+    ///
+    /// Takes one listing of an item of the seller's stock off its marketplace, the item kept in ControlResell, exactly as the app's "Delete from platforms only" and the MCP tool `delete_item_listing` do. The listing is an id of `GET /items/{id}/listings`, the one `item.sold` names as `listingId` for the listing sold. Only an `ONLINE` listing is deleted (`409 listing_not_online` otherwise, with its `status`); an account that cannot act now (disconnected, locked, paused, without subscription) is refused (`422 listing_delete_refused`, `params.temporary` is `true` when it lifts alone). Once the delete is sent, the item's scheduled publication, republication and update on that account are cancelled. The delete runs on the account's browser: read its result on `GET /items/{id}/listings` (status `DELETED`). While it runs, a new call is `409 listing_delete_in_progress`; once done, `409 listing_not_online` with `status` `DELETED`. No `Idempotency-Key` is needed. Requires `items:write`; costs 5 units of the rate limit.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/items/{id}/listings/{listingId}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/listings/{listingId}/delete(deleteItemListing)`.
+    func deleteItemListing(_ input: Operations.DeleteItemListing.Input) async throws -> Operations.DeleteItemListing.Output
+    /// What happened to an item
+    ///
+    /// The item's history, the most recent first, one page at a time: each publication, republication, update, price change and deletion planned, done, failed or canceled on the seller's accounts, with why a failed one failed. Requires `items:read`; the sale's lines (paid, sent, delivered…) also need `orders:read`, and are left out without it.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/{id}/history`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/history/get(listItemHistory)`.
+    func listItemHistory(_ input: Operations.ListItemHistory.Input) async throws -> Operations.ListItemHistory.Output
+    /// The suggested price of an item
+    ///
+    /// The figures the app shows under the listing price when the seller creates or edits the item: the suggested listing price, what the seller will probably get after negotiation (to show after the listing price, never alone), the chance of selling within 30 days and the delay at that price and at other prices, and the prices of comparable sales. These are predictions, not promises. `estimation` is `null` when there is nothing to suggest for this item right now: not an error, the seller keeps their own price. Reading it changes nothing on the item. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/{id}/price-estimation`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/price-estimation/get(getItemPriceEstimation)`.
+    func getItemPriceEstimation(_ input: Operations.GetItemPriceEstimation.Input) async throws -> Operations.GetItemPriceEstimation.Output
+    /// Simulate the suggested price of an item with other values
+    ///
+    /// What the app's price simulator shows while the seller changes the item's form: the suggested price of the item if its condition, brand, size, category, colors, photo count, text or prices were those of the body. A JSON merge patch: a field left out keeps the saved value, a field set to `null` is cleared (not `name`, `colorIds` nor `photoCount`). Nothing is saved on the item. The answer is the one of `GET /items/{id}/price-estimation`: predictions, not promises; `estimation` is `null` when there is nothing to suggest. Amounts are in the seller's currency. Requires `items:read`; no `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/price-estimation/simulate`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/price-estimation/simulate/post(simulateItemPriceEstimation)`.
+    func simulateItemPriceEstimation(_ input: Operations.SimulateItemPriceEstimation.Input) async throws -> Operations.SimulateItemPriceEstimation.Output
     /// List the favorites of an item
     ///
     /// The favorites of the item's listings, on every account it is listed on. A favorite is a buyer of the marketplace who put one of the seller's listings in their favorites, named by their identifier on the marketplace (`buyerId`). Its `item` is a summary of the item of the listing, `null` when ControlResell does not follow the listing. The most recent first (by `createdAt`, then `id`), one page at a time: pass the `nextCursor` of a page as `cursor` to read the next one, with the same filters (a cursor reused with other filters is an `invalid_cursor`). `from` and `to` go straight to a period of the favorite's date: `from` is inclusive, `to` exclusive. Requires `items:read`.
@@ -101,15 +234,92 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/public/v1/items/{id}/price-drop`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/price-drop/post(dropItemPrice)`.
     func dropItemPrice(_ input: Operations.DropItemPrice.Input) async throws -> Operations.DropItemPrice.Output
+    /// Send an item to its listings online
+    ///
+    /// Schedules the update of the item's listings online with the item as ControlResell holds it, now or at `scheduledAt` (at most 30 days ahead), as the update the app schedules when the seller saves the item: the listings are edited, not republished. Vinted gets the whole listing (photos only when they changed since it went online); eBay gets the title, the description and the price; Leboncoin the title and the description with `includeText` only, the price with `includePrice` only. Changing an item (`PATCH /items/{id}`) already sends it to its listings online about a minute later; call this route to send it again (an update that failed, a listing edited on the marketplace, a change made by an AI analysis). A change that reaches the listing before `scheduledAt` sends the item a minute after it instead, with these options, and the receipt's update is replaced. `includeText` sends the item's text even over a text a republication rewrote on Vinted; `includePrice` sends the seller's price, otherwise the listing keeps its price online. Without `accountIds`, every account the item is online on. Refused per account (`update_listings_refused`, `params.refusedAccountIds` and `params.scheduledAccountIds`): no listing online there (`item_not_online`), Vestiaire Collective, Etsy, Shopify and SumUp, which ControlResell does not edit (`update_not_supported`), Leboncoin without `includeText` nor `includePrice` (`nothing_to_update`), an action already scheduled or an account that cannot act now. Online nowhere: `item_not_listed`. The update runs on the account's browser: read its result on `GET /items/{id}/listings` and `GET /items/{id}/history`. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/update-listings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/update-listings/post(updateItemListings)`.
+    func updateItemListings(_ input: Operations.UpdateItemListings.Input) async throws -> Operations.UpdateItemListings.Output
     /// Republish an item on the seller's accounts
     ///
-    /// Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30 days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the listing and publishes it again from the item it holds, with the same safeguards (republication pace, publication guards). eBay, Shopify and Etsy do not republish: their accounts are refused (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
+    /// Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30 days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the listing and publishes it again from the item it holds, with the same safeguards (republication pace, publication guards). `targetPrice` republishes at that exact price (an amount in the accounts' currency, from 1 to 30000, higher or lower than the current one; it replaces `priceDrop` and `priceVariation`): another currency is refused `currency_mismatch` and a price out of bounds `items_target_price_invalid`, before anything is scheduled. Accounts on eBay, Etsy, Shopify and Vestiaire Collective are never republished: they are refused (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
     ///
     /// This API never relays a marketplace's own API (Vinted, eBay…): every write runs a ControlResell use case on an item of the seller's stock. To cross-list an item on another account or marketplace ("list it on eBay"), call `POST /items/{id}/publish` with that account. Requires `items:write` and an `Idempotency-Key`; costs 5 units of the rate limit.
     ///
     /// - Remark: HTTP `POST /api/public/v1/items/{id}/republish`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/republish/post(republishItem)`.
     func republishItem(_ input: Operations.RepublishItem.Input) async throws -> Operations.RepublishItem.Output
+    /// Cancel an action still pending on an item
+    ///
+    /// Cancels the steps of one action still pending on the given accounts for one item of the seller's stock, as the seller's « Annuler » in the app and the MCP tool `cancel_item_action` do: a scheduled publication (`PUBLISH`), republication (`REPUBLISH`), price drop or other change of the listings (`UPDATE`), or listing deletion (`DELETE`); `action` is one of PUBLISH, REPUBLISH, UPDATE, DELETE. A step that already has its result is not canceled. The answer says on which accounts steps were canceled and how many; nothing pending is not an error (`canceled: 0`). An account since removed from ControlResell may be named. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/cancel`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/cancel/post(cancelItemAction)`.
+    func cancelItemAction(_ input: Operations.CancelItemAction.Input) async throws -> Operations.CancelItemAction.Output
+    /// Set the price of an item on one marketplace
+    ///
+    /// Sets what the item's tab on one marketplace replaces of the item, its `price` today, as the app does when the seller types a price in the tab of a marketplace (« Modifié pour <plateforme> »): a price different from the item's own `estimatedPrice`, on Vinted, Leboncoin or any other marketplace (`platform` is one of EBAY, ETSY, SHOPIFY, SUMUP, VINTED, VESTIAIRE, LEBONCOIN). It is a JSON merge patch: a field left out keeps its value, `price: null` takes the price back to the item's own, `{}` changes nothing. The price is in the item's currency (`{amount, currency}`, EUR when it has none; another currency is a `422 currency_mismatch`), from 0.01 to 30,000. It is written on every account the seller has on the marketplace: an account where the item is not online publishes at it, the next time the item is published or republished, and an account where the item is online gets its listing edited to it at once, when the marketplace allows it (read the result on `GET /items/{id}/listings`). A republication with `targetPrice` is another way to set the price of an online listing. An item imported as a purchase is refused (`400 items_purchase_not_sellable`). Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/items/{id}/platform-listings/{platform}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/platform-listings/{platform}/patch(updatePlatformListing)`.
+    func updatePlatformListing(_ input: Operations.UpdatePlatformListing.Input) async throws -> Operations.UpdatePlatformListing.Output
+    /// Read where an item's AI analysis stands
+    ///
+    /// Where the latest AI analysis of one of the seller's items stands (`PENDING`, `COMPLETED`, `FAILED`, or `NONE` when it was never analysed), with the item as it is now. The AI analysis fills in an item from its photos (title, description, brand, category, size, colors, condition…), as the app's analysis does, following the seller's AI analysis settings (`GET /items/ai-analysis-settings`). It runs in the background and counts as one of the plan's AI listings (`AI_LISTINGS`), as in the app. No style is applied unless `autoStyle` is true, which lets the analysis choose one of the seller's styles (« Choix automatique »); the seller's default style is not applied. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/{id}/analysis`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/analysis/get(getItemAnalysis)`.
+    func getItemAnalysis(_ input: Operations.GetItemAnalysis.Input) async throws -> Operations.GetItemAnalysis.Output
+    /// Fill in an item with the AI analysis
+    ///
+    /// Starts the AI analysis of one of the seller's items from its photos: the answer is `PENDING`, read `GET /items/{id}/analysis` again until `COMPLETED` (the item is filled in) or `FAILED`. While one runs, another is refused (`item_analysis_in_progress`). The item needs its photos first. The item is written in the body's `language` (one of the app's: de, en, es, fr, it, nl, pl, pt; any other is a 400 `item_analysis_language_invalid`), else in the language the seller picked in the app. A seller who picked none and a body without `language` are refused before anything is started or counted (422 `item_analysis_language_required`): ask the seller which language, then send it as `language`, with a new `Idempotency-Key`. `Accept-Language` is not read here. The AI analysis fills in an item from its photos (title, description, brand, category, size, colors, condition…), as the app's analysis does, following the seller's AI analysis settings (`GET /items/ai-analysis-settings`). It runs in the background and counts as one of the plan's AI listings (`AI_LISTINGS`), as in the app. No style is applied unless `autoStyle` is true, which lets the analysis choose one of the seller's styles (« Choix automatique »); the seller's default style is not applied. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/analysis`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/analysis/post(analyzeItem)`.
+    func analyzeItem(_ input: Operations.AnalyzeItem.Input) async throws -> Operations.AnalyzeItem.Output
+    /// Read the seller's AI analysis settings
+    ///
+    /// The seller's AI analysis settings, as « Analyse IA » shows them in the app. `instructions` is the seller's own instructions to the AI that fills in an item from its photos. `examplesSource` is where it takes its examples of titles and descriptions from: `ITEMS`, the seller's own recent items (the default), or `TEXT`, `titleExamples` and `descriptionExamples`. `leboncoinShortDescription` sends a short description, written by the AI, to Leboncoin when the item's Leboncoin tab has none of the seller's. A setting: it analyses nothing and spends no AI credit. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/ai-analysis-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/ai-analysis-settings/get(getAiAnalysisSettings)`.
+    func getAiAnalysisSettings(_ input: Operations.GetAiAnalysisSettings.Input) async throws -> Operations.GetAiAnalysisSettings.Output
+    /// Replace the seller's AI analysis settings
+    ///
+    /// Replaces the seller's AI analysis settings, as « Analyse IA » saves them in the app and the MCP tool `set_ai_analysis_preference` does: send the whole settings, as `GET` answers them (`leboncoinShortDescription` left out or `null` keeps its value). `instructions` is the seller's own instructions to the AI that fills in an item from its photos. `examplesSource` is where it takes its examples of titles and descriptions from: `ITEMS`, the seller's own recent items (the default), or `TEXT`, `titleExamples` and `descriptionExamples`. `leboncoinShortDescription` sends a short description, written by the AI, to Leboncoin when the item's Leboncoin tab has none of the seller's. A setting: it analyses nothing and spends no AI credit. The instructions and the examples are also copied into the seller's default style, when there is one, as the app does. `examplesSource` is one of ITEMS, TEXT; written examples with `ITEMS` and instructions longer than 65535 bytes in UTF-8 are refused (`400 bad_request`), nothing written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/items/ai-analysis-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/ai-analysis-settings/put(updateAiAnalysisSettings)`.
+    func updateAiAnalysisSettings(_ input: Operations.UpdateAiAnalysisSettings.Input) async throws -> Operations.UpdateAiAnalysisSettings.Output
+    /// Simulate a purchase-price grid on the seller's stock
+    ///
+    /// Reads the whole stock and says what a grid of rules would write, without writing anything: per rule the items it would set (sold / unsold, 3 examples) and the items it matches whose price is already set; the ambiguous items (matching several rules) and the unmatched ones with an empty price, listed by pages (`offset`, `limit` up to 100, `nextOffset`); the items already priced; the totals. The rules are checked in order and the first that matches an item wins: a rule matches when the item's name holds at least one term of every group of `allOf` and no term of `noneOf`; a term matches at the start of a word, case and accents ignored, punctuation read as a space (`short` matches « Shorts », `north face` matches « North-Face », `sport` does not match « transport »). A grid only ever writes the purchase price, only where it is empty, on every item of the stock (sold ones included, purchases excluded); nothing is sent to a marketplace. Prices are in the seller's currency (another one is `422 currency_mismatch`). At most 100 rules, 50 groups per rule and 50 terms per group or exclusion list, 100 characters per term. Requires `items:read`; no `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/purchase-prices/simulate`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/purchase-prices/simulate/post(simulatePurchasePrices)`.
+    func simulatePurchasePrices(_ input: Operations.SimulatePurchasePrices.Input) async throws -> Operations.SimulatePurchasePrices.Output
+    /// Apply a purchase-price grid, on chosen items or the next batch
+    ///
+    /// Writes a grid's prices and reads the items back: either `itemIds` (1 to 50 chosen items, a test: each one with its price before and after, or why it was skipped) or the next batch of `batchSize` items (1 to 500, default 200, the items to set taken by id). `remaining` says how many are left: send the same grid again until it is 0. Since only empty prices are written, a run stopped halfway resumes exactly where it stopped and never writes an item twice. `errors` lists the items written but not read back with their rule's price. The rules are checked in order and the first that matches an item wins: a rule matches when the item's name holds at least one term of every group of `allOf` and no term of `noneOf`; a term matches at the start of a word, case and accents ignored, punctuation read as a space (`short` matches « Shorts », `north face` matches « North-Face », `sport` does not match « transport »). A grid only ever writes the purchase price, only where it is empty, on every item of the stock (sold ones included, purchases excluded); nothing is sent to a marketplace. Prices are in the seller's currency (another one is `422 currency_mismatch`). At most 100 rules, 50 groups per rule and 50 terms per group or exclusion list, 100 characters per term. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/purchase-prices/apply`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/purchase-prices/apply/post(applyPurchasePrices)`.
+    func applyPurchasePrices(_ input: Operations.ApplyPurchasePrices.Input) async throws -> Operations.ApplyPurchasePrices.Output
+    /// Create an item from its photos, filled in by the AI analysis
+    ///
+    /// Creates a new item in the seller's stock with these photos and starts its AI analysis, as the app's creation screen does: the answer is `PENDING` with the new item's `itemId`; read `GET /items/{id}/analysis` again until `COMPLETED` (the item is filled in) or `FAILED`. `photoIds` are files of the seller's library, in their order (`POST /files`, `POST /files/import`); one sent twice counts once. Nothing is created on a refusal. The item is written in the body's `language` (one of the app's: de, en, es, fr, it, nl, pl, pt; any other is a 400 `item_analysis_language_invalid`), else in the language the seller picked in the app. A seller who picked none and a body without `language` are refused before anything is started or counted (422 `item_analysis_language_required`): ask the seller which language, then send it as `language`, with a new `Idempotency-Key`. `Accept-Language` is not read here. The AI analysis fills in an item from its photos (title, description, brand, category, size, colors, condition…), as the app's analysis does, following the seller's AI analysis settings (`GET /items/ai-analysis-settings`). It runs in the background and counts as one of the plan's AI listings (`AI_LISTINGS`), as in the app. No style is applied unless `autoStyle` is true, which lets the analysis choose one of the seller's styles (« Choix automatique »); the seller's default style is not applied. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/analysis`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/analysis/post(createItemFromPhotos)`.
+    func createItemFromPhotos(_ input: Operations.CreateItemFromPhotos.Input) async throws -> Operations.CreateItemFromPhotos.Output
+    /// What ControlResell did and plans on the seller's accounts
+    ///
+    /// The activity feed of the app, the most recent first, one page at a time: each publication, republication, price drop, update, deletion and boost, each message, offer and read of the favorites or conversations, done, planned, late, failed or canceled, with why. The window is the last 7 days and the day to come by default, 8 days at most, within the last 31 days and the next 31. Requires `items:read`; the messages also need `conversations:read` and the sales `orders:read`: without them, they are left out unless named in `kinds`, which is then a 403.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/activity`.
+    /// - Remark: Generated from `#/paths//api/public/v1/activity/get(listActivity)`.
+    func listActivity(_ input: Operations.ListActivity.Input) async throws -> Operations.ListActivity.Output
     /// List the seller's conversations
     ///
     /// The conversations with buyers on the seller's marketplace accounts, latest activity first, one page at a time. A conversation that receives a message while you read moves to the head: read again from the first page to see it. Pass the `nextCursor` of a page as `cursor` with the same filters (a cursor reused with other filters is an `invalid_cursor`). `from` and `to` go straight to a period of the last message: `from` is inclusive, `to` exclusive, and the period is read page by page like the whole list. `buyerId`, `itemId` and `offerStatus` combine with the other filters (AND): `buyerId` is the buyer's identifier on the marketplace (a conversation's `buyerId`); `itemId` keeps the conversations about the item, through their transactions on the marketplace (a conversation the marketplace ties to no listing of the item is not found); `offerStatus` keeps those with at least one offer currently at that status; with `itemId`, that offer is on the item through its own transaction, and an offer with no transaction of its own counts when the conversation's transactions carry the item (so the result is approximate for such an offer: it can be an offer about another item of the same conversation). An `itemId` that is not one of the seller's items answers an empty page. Requires `conversations:read`.
@@ -138,6 +348,13 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/public/v1/conversations/{id}/messages`.
     /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/messages/post(sendMessage)`.
     func sendMessage(_ input: Operations.SendMessage.Input) async throws -> Operations.SendMessage.Output
+    /// List the items of a conversation
+    ///
+    /// The seller's items a conversation is about, in one page (`nextCursor` is `null`), by identifier: a bundle the buyer made gives all its items. An item comes from a sale of the conversation, an offer or a bundle of it on the marketplace, or was removed from it (`link`). Each is a summary: the whole item is `GET /items/{id}`, its price is the listing's price now. The items of an offer's transaction (`transactionId`) are those whose `transactionIds` contain it, as known now; the offer's `originalPrice` is the total recorded with it. Requires `conversations:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/conversations/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/items/get(listConversationItems)`.
+    func listConversationItems(_ input: Operations.ListConversationItems.Input) async throws -> Operations.ListConversationItems.Output
     /// Make the buyer a price offer
     ///
     /// Sends a price offer in one of the seller's conversations, in the currency of its account (EUR accounts only for now: `offer_currency_not_supported` otherwise). The offer is created at once and sent by the account's browser. Requires `conversations:write` and an `Idempotency-Key`.
@@ -145,6 +362,34 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/public/v1/conversations/{id}/offers`.
     /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/offers/post(sendOffer)`.
     func sendOffer(_ input: Operations.SendOffer.Input) async throws -> Operations.SendOffer.Output
+    /// Accept or decline a buyer's offer
+    ///
+    /// Accepts (`accept: true`) or declines (`accept: false`) a buyer's offer in one of the seller's conversations, like the « Accepter » / « Refuser » buttons of the app. Accepting fixes the sale price at the offer's price; neither can be undone. The offer's status is written at once and the account's browser does it on the marketplace. `offerId` is the `offer.id` of a message of the conversation; only a buyer's offer still `PENDING` is answered: an offer already settled another way (the other answer, canceled, expired), or the seller's own, is a 409 `offer_not_pending`. The same answer sent again goes to the marketplace again, as from the app: this is how an answer whose job failed is retried. Requires `conversations:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/conversations/{id}/offers/{offerId}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/offers/{offerId}/put(answerOffer)`.
+    func answerOffer(_ input: Operations.AnswerOffer.Input) async throws -> Operations.AnswerOffer.Output
+    /// Turn the AI on or off in a conversation
+    ///
+    /// Turns the AI on (`enabled: true`) or off (`enabled: false`) in one of the seller's conversations, like the AI switch of the conversation in the app: off, the AI writes nothing more to this buyer; the other conversations keep the seller's settings. Sending the same value again changes nothing. Requires `conversations:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/conversations/{id}/ai`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/ai/put(setConversationAi)`.
+    func setConversationAi(_ input: Operations.SetConversationAi.Input) async throws -> Operations.SetConversationAi.Output
+    /// Read the shipping-deadline extension of a conversation's sale
+    ///
+    /// Where the extension of the shipping deadline of the sale in one of the seller's conversations stands, as the conversation's « Prolonger le délai d'envoi » button of the app reads it. A conversation with several sales to ship is about the oldest one that can still be asked for. On Vinted, a sale still to ship can receive ONE request for more time to ship, ever: Vinted asks the buyer to accept up to 5 more business days (the longest option it offers), and a buyer who refuses leaves the deadline unchanged. The state comes from ControlResell's data only (Vinted is not read): `AVAILABLE` (a Vinted sale still to ship, placed less than 14 days ago, never asked for: `orderId` can be asked now), `IN_PROGRESS` (sent, Vinted has not answered yet), `REQUESTED` (the buyer still has to accept it), `NOT_ALLOWED` (Vinted no longer offers it for this sale: nothing was sent), `UNAVAILABLE` (nothing to ask for: no sale to ship of less than 14 days, an account not connected or not on Vinted, or a request that kept failing). Requires `conversations:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/conversations/{id}/shipping-extension`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/shipping-extension/get(getShippingExtension)`.
+    func getShippingExtension(_ input: Operations.GetShippingExtension.Input) async throws -> Operations.GetShippingExtension.Output
+    /// Ask Vinted for more time to ship a sale
+    ///
+    /// Asks Vinted now for more time to ship the sale `orderId` of one of the seller's conversations, like the conversation's « Prolonger le délai d'envoi » button of the app once confirmed: the sale's only request, which cannot be taken back; a message also goes to the buyer when the seller's automatic answers are on. Only the sale `GET` gives as `AVAILABLE` is asked for: another one, or nothing to ask for, is a 409 `shipping_extension_unavailable`, nothing sent, with where the named sale stands in `error.params` (`state`, `orderId`) and `saleToAsk` when the conversation's sale to ask for is now another one, which the seller has to confirm. The answer is `IN_PROGRESS`: read `GET` again later for Vinted's answer. On Vinted, a sale still to ship can receive ONE request for more time to ship, ever: Vinted asks the buyer to accept up to 5 more business days (the longest option it offers), and a buyer who refuses leaves the deadline unchanged. The state comes from ControlResell's data only (Vinted is not read): `AVAILABLE` (a Vinted sale still to ship, placed less than 14 days ago, never asked for: `orderId` can be asked now), `IN_PROGRESS` (sent, Vinted has not answered yet), `REQUESTED` (the buyer still has to accept it), `NOT_ALLOWED` (Vinted no longer offers it for this sale: nothing was sent), `UNAVAILABLE` (nothing to ask for: no sale to ship of less than 14 days, an account not connected or not on Vinted, or a request that kept failing). Requires `conversations:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/conversations/{id}/shipping-extension`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/shipping-extension/post(requestShippingExtension)`.
+    func requestShippingExtension(_ input: Operations.RequestShippingExtension.Input) async throws -> Operations.RequestShippingExtension.Output
     /// List the seller's customers
     ///
     /// The other parties of the seller's sales and purchases, as written on their invoices: a customer is created with the invoice of its first order. The most recently created first (by `createdAt`, then `id`), one page at a time: pass the `nextCursor` of a page as `cursor` to read the next one, with the same filters (a cursor reused with other filters is an `invalid_cursor`). `from` and `to` go straight to a period of creation: `from` is inclusive, `to` exclusive. Requires `customers:read`.
@@ -166,9 +411,23 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/public/v1/favorites`.
     /// - Remark: Generated from `#/paths//api/public/v1/favorites/get(listFavorites)`.
     func listFavorites(_ input: Operations.ListFavorites.Input) async throws -> Operations.ListFavorites.Output
+    /// Read the seller's shipping label settings
+    ///
+    /// The seller's shipping label settings, as the app shows them. `disableAutomaticLabelCreation` is `true` when ControlResell does not create a new sale's label by itself. `dropOffType` is where the parcel is dropped off. `titleType` is what the banner on top of the label shows: the item's name, its SKU, both, or `NONE` for no banner. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/orders/label-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/orders/label-settings/get(getLabelSettings)`.
+    func getLabelSettings(_ input: Operations.GetLabelSettings.Input) async throws -> Operations.GetLabelSettings.Output
+    /// Replace the seller's shipping label settings
+    ///
+    /// Replaces the seller's shipping label settings, as the app saves them and the MCP tool `set_labels_preference` does: send the whole settings, as `GET` answers them. `disableAutomaticLabelCreation` is `true` when ControlResell does not create a new sale's label by itself. `dropOffType` is where the parcel is dropped off. `titleType` is what the banner on top of the label shows: the item's name, its SKU, both, or `NONE` for no banner. `dropOffType` is one of MAILBOX, PICKUP_POINT, `titleType` one of ITEM_NAME, SKU, BOTH, NONE; another value is refused (`400 bad_request`), nothing written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/orders/label-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/orders/label-settings/put(updateLabelSettings)`.
+    func updateLabelSettings(_ input: Operations.UpdateLabelSettings.Input) async throws -> Operations.UpdateLabelSettings.Output
     /// List the shipping labels still to ship
     ///
-    /// The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the seller, order not marked prepared), oldest order first, one page at a time. Each label names its order. The links are signed and expire: read them again rather than storing them. Requires `orders:read`.
+    /// The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the seller, order not marked prepared, sold within the last 21 days), oldest order first, one page at a time. Each label names its order. The links are signed and expire: read them again rather than storing them. Requires `orders:read`.
     ///
     /// - Remark: HTTP `GET /api/public/v1/orders/labels`.
     /// - Remark: Generated from `#/paths//api/public/v1/orders/labels/get(listLabelsToShip)`.
@@ -194,6 +453,62 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/public/v1/orders/{id}/labels`.
     /// - Remark: Generated from `#/paths//api/public/v1/orders/{id}/labels/get(listOrderLabels)`.
     func listOrderLabels(_ input: Operations.ListOrderLabels.Input) async throws -> Operations.ListOrderLabels.Output
+    /// Make the invoice of an order, or make it again
+    ///
+    /// Makes the invoice of one of the seller's orders, like the « Générer la facture » button of the order in the app: an order without one gets it; an existing one is made anew with the same number, from the order and the seller's business profile as they are today (today's date, draft status, amounts and VAT recomputed; the old PDF is replaced), which cannot be taken back. It needs the seller's active business profile, set in the app: without it, a `422 no_active_business_profile`, nothing changed. A `422 invoice_generation_failed` says the new invoice could not be made after the previous one was deleted: the order may have no invoice now; retry once with a new `Idempotency-Key`. The answer gives the invoice's number, status, total and a signed link to its PDF that expires: download the PDF at once, no route reads the invoice again. Requires `orders:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/orders/{id}/invoice`.
+    /// - Remark: Generated from `#/paths//api/public/v1/orders/{id}/invoice/post(makeOrderInvoice)`.
+    func makeOrderInvoice(_ input: Operations.MakeOrderInvoice.Input) async throws -> Operations.MakeOrderInvoice.Output
+    /// List the seller's saved filters
+    ///
+    /// The seller's saved filters, each with its identifier and criteria, by identifier, one page at a time: it says what the `savedFiltersId` of a case targets. A case of a preference (negotiation, favorite messages, AI messages) applies to some items only through the saved filter its `savedFiltersId` names; a case without one is the default case. A filter's `criteria` are the ones a case is chosen on: accounts, marketplaces, transaction type, categories, brands, sizes, labels, asking price, favorite and view counts, purchase and sale dates, times of day. A criterion no case reads (a search of the Stock screen...) is not shown. Price bounds are in the seller's currency. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/saved-filters`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/get(listSavedFilters)`.
+    func listSavedFilters(_ input: Operations.ListSavedFilters.Input) async throws -> Operations.ListSavedFilters.Output
+    /// Create the saved filter of a case
+    ///
+    /// Creates a saved filter and gives its identifier: put it in the `savedFiltersId` of a case, then write the preference. Creating it changes nothing on its own. A case of a preference (negotiation, favorite messages, AI messages) applies to some items only through the saved filter its `savedFiltersId` names; a case without one is the default case. A filter's `criteria` are the ones a case is chosen on: accounts, marketplaces, transaction type, categories, brands, sizes, labels, asking price, favorite and view counts, purchase and sale dates, times of day. Only these criteria are accepted (`accountIds`, `platforms`, `transactionType`, `categoryIds`, `brandIds`, `sizeIds`, `labelIds`, `estimatedPrice`, `favoritesCount`, `viewsCount`, `purchaseDate`, `sellingDate`, `timeRanges`): any other field is a `400 bad_request`, and a filter without any criterion (empty lists, ranges without bounds) a `422 empty_saved_filter`, since it matches every item (leave `savedFiltersId` null for the default case). `accountIds` are accounts of the seller (`GET /accounts`; another one is a `404 account_not_found`); price bounds are in the seller's currency (another one is `422 currency_mismatch`); times of day are `HH:mm`, Europe/Paris. Nothing is created on a refusal. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/saved-filters`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/post(createSavedFilter)`.
+    func createSavedFilter(_ input: Operations.CreateSavedFilter.Input) async throws -> Operations.CreateSavedFilter.Output
+    /// Change the criteria of a saved filter
+    ///
+    /// Replaces the case criteria of one of the seller's saved filters, as the app saves a view of the Stock screen: send every criterion to keep, as `GET /saved-filters` gives them, with what changes (a criterion left out or `null` is removed). The criteria a case does not read (the Stock screen's search, statuses, sort...), which this API does not show, are kept as they are. A case that points at the filter then applies to the new criteria. A case of a preference (negotiation, favorite messages, AI messages) applies to some items only through the saved filter its `savedFiltersId` names; a case without one is the default case. A filter's `criteria` are the ones a case is chosen on: accounts, marketplaces, transaction type, categories, brands, sizes, labels, asking price, favorite and view counts, purchase and sale dates, times of day. Only these criteria are accepted (`accountIds`, `platforms`, `transactionType`, `categoryIds`, `brandIds`, `sizeIds`, `labelIds`, `estimatedPrice`, `favoritesCount`, `viewsCount`, `purchaseDate`, `sellingDate`, `timeRanges`): any other field is a `400 bad_request`, and no criterion at all a `422 empty_saved_filter` (delete the filter instead). `accountIds` are accounts of the seller (another one is a `404 account_not_found`); price bounds are in the seller's currency (another one is `422 currency_mismatch`); times of day are `HH:mm`, Europe/Paris. Another seller's filter is a `404 saved_filter_not_found`. Nothing is changed on a refusal. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/saved-filters/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/{id}/put(updateSavedFilter)`.
+    func updateSavedFilter(_ input: Operations.UpdateSavedFilter.Input) async throws -> Operations.UpdateSavedFilter.Output
+    /// Delete a saved filter
+    ///
+    /// Deletes one of the seller's saved filters, as the app deletes a saved view of the Stock screen; it cannot be undone. A case of a preference that points at it (its `savedFiltersId`) is no longer chosen for any item; an automatic republication that points at it (a lifecycle scenario or an older case) then selects every item, as without a filter, and any other scenario that points at it no longer starts. Another seller's filter, or one already deleted, is a `404 saved_filter_not_found`, nothing deleted. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/saved-filters/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/{id}/delete(deleteSavedFilter)`.
+    func deleteSavedFilter(_ input: Operations.DeleteSavedFilter.Input) async throws -> Operations.DeleteSavedFilter.Output
+    /// Register a file to send
+    ///
+    /// Registers a file in the seller's library and returns its identifier and the address where to send its bytes: an HTTP `PUT` of the file to `uploadUrl`, with the same `Content-Type` and exactly `size` bytes as the body, and no `Authorization` header, within 30 minutes. Photos only (`image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`), at most 20 MiB. Then put the identifier in `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`; an identifier whose bytes were never sent is refused there (`404 photo_not_found`). The address is valid for 30 minutes: a replay of the same `Idempotency-Key` returns the same address, so register the file again with a new key once it has expired. A photo already on the web: `POST /files/import`. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/files`.
+    /// - Remark: Generated from `#/paths//api/public/v1/files/post(uploadFile)`.
+    func uploadFile(_ input: Operations.UploadFile.Input) async throws -> Operations.UploadFile.Output
+    /// Import a photo from a web address
+    ///
+    /// Stores in the seller's library a photo read from a public web address, for a program or an assistant that cannot send the bytes itself (`POST /files` then a `PUT`). The address is `https`, and public: an address of a private or internal network, credentials in it, or a redirection to such an address are refused; 3 redirections at most are followed, each checked again. One import at a time per seller: another one waits its turn, within the same 20 seconds. The photo is read in 20 seconds at most, 20 MiB at most, and must be a JPEG, PNG, WebP, HEIC or HEIF image by its bytes (the server's `Content-Type` is not trusted). The answer is the file, `CONFIRMED`: put its `id` in `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`. `filename` names it (1 to 255 characters); without it, the last segment of the address does. The extension is the image's type's. Use only an address the seller gave for this purpose. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/files/import`.
+    /// - Remark: Generated from `#/paths//api/public/v1/files/import/post(importFile)`.
+    func importFile(_ input: Operations.ImportFile.Input) async throws -> Operations.ImportFile.Output
+    /// Read one file of the seller's library
+    ///
+    /// One file of the seller's library, by its identifier, with a signed link to read it (it expires: ask again rather than keep it). `status` is `PENDING` while the bytes are not on our storage yet. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/files/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/files/{id}/get(getFile)`.
+    func getFile(_ input: Operations.GetFile.Input) async throws -> Operations.GetFile.Output
     /// List the catalog's categories
     ///
     /// The categories an item's `categoryId` takes, flat, by identifier; each names its parent, so the tree is rebuilt from the pages (or read level by level with `parentId`). One catalog for every marketplace: `platforms` names where the category already has a mapping. Titles in the seller's language. Requires `items:read`.
@@ -348,6 +663,55 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/public/v1/webhook-event-types`.
     /// - Remark: Generated from `#/paths//api/public/v1/webhook-event-types/get(listWebhookEventTypes)`.
     func listWebhookEventTypes(_ input: Operations.ListWebhookEventTypes.Input) async throws -> Operations.ListWebhookEventTypes.Output
+    /// Read the AI photo types and their price
+    ///
+    /// The types of AI photo the seller can ask for, the AI credits each costs, and whether the seller has accepted the processing of their photos, as the app's « Photos IA » screen shows them. AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos/offer`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/offer/get(getAiPhotoOffer)`.
+    func getAiPhotoOffer(_ input: Operations.GetAiPhotoOffer.Input) async throws -> Operations.GetAiPhotoOffer.Output
+    /// List an item's AI photos
+    ///
+    /// The AI photos asked for an item, the newest first, one page at a time, as the app's « Photos IA » screen lists them: the item's 200 newest AI photos at most. AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/get(listAiPhotos)`.
+    func listAiPhotos(_ input: Operations.ListAiPhotos.Input) async throws -> Operations.ListAiPhotos.Output
+    /// Make an AI photo of an item
+    ///
+    /// Asks for an AI photo of one of the item's photos, like the app's « Photos IA » screen: its credits are debited now and the photo is made in the background. The answer is `SENT`: read `GET /ai-photos/{id}` again a few seconds later, until `DELIVERED` (then keep or discard it) or `FAILED` (credits given back). AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/ai-photos`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/post(createAiPhoto)`.
+    func createAiPhoto(_ input: Operations.CreateAiPhoto.Input) async throws -> Operations.CreateAiPhoto.Output
+    /// Read an AI photo
+    ///
+    /// One AI photo and where it stands: read it again until it is `DELIVERED` or `FAILED`. AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/{id}/get(getAiPhoto)`.
+    func getAiPhoto(_ input: Operations.GetAiPhoto.Input) async throws -> Operations.GetAiPhoto.Output
+    /// Keep an AI photo on its item
+    ///
+    /// Keeps a `DELIVERED` AI photo, as the seller does in the app: it becomes the item's first photo (20 at most), and reaches the listings with the item's next publication or update. Keeping it again answers the same. Nothing is charged here. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/ai-photos/{id}/keep`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/{id}/keep/post(keepAiPhoto)`.
+    func keepAiPhoto(_ input: Operations.KeepAiPhoto.Input) async throws -> Operations.KeepAiPhoto.Output
+    /// Set an AI photo aside
+    ///
+    /// Sets a `DELIVERED` AI photo aside, as the seller does in the app: the item is unchanged and the credits stay spent. Discarding it again answers the same. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/ai-photos/{id}/discard`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/{id}/discard/post(discardAiPhoto)`.
+    func discardAiPhoto(_ input: Operations.DiscardAiPhoto.Input) async throws -> Operations.DiscardAiPhoto.Output
+    /// List the AI republication's backgrounds
+    ///
+    /// The backgrounds the AI republication draws the photos' new backgrounds from (the app's « Republication IA » setting), by identifier, one page at a time: what `aiPhotos.backgroundIds` of `POST /items/{id}/republish` names. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos/republication-backgrounds`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/republication-backgrounds/get(listAiRepublicationBackgrounds)`.
+    func listAiRepublicationBackgrounds(_ input: Operations.ListAiRepublicationBackgrounds.Input) async throws -> Operations.ListAiRepublicationBackgrounds.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -360,6 +724,126 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//api/public/v1/me/get(getMe)`.
     public func getMe(headers: Operations.GetMe.Input.Headers = .init()) async throws -> Operations.GetMe.Output {
         try await getMe(Operations.GetMe.Input(headers: headers))
+    }
+    /// Change the seller's username or language
+    ///
+    /// Changes the seller's username (the pseudonym the app shows in its rankings) or the language of their account (the one their notifications and e-mails are written in), as the app's Settings change them. A field left out keeps its value; neither can be cleared. The username is 3 to 12 letters without accent, digits, `-` or `_` (`users_username_invalid` otherwise); the language one of de, en, es, fr, it, nl, pl, pt (`users_language_invalid` otherwise); nothing is written then. An app where the seller picked a language by hand keeps showing that one. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/me`.
+    /// - Remark: Generated from `#/paths//api/public/v1/me/patch(updateMe)`.
+    public func updateMe(
+        headers: Operations.UpdateMe.Input.Headers = .init(),
+        body: Operations.UpdateMe.Input.Body
+    ) async throws -> Operations.UpdateMe.Output {
+        try await updateMe(Operations.UpdateMe.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Read the seller's subscription
+    ///
+    /// The seller's subscription: its state and dates (trial, renewal, scheduled cancellation or pause), the plans and add-ons held, each limit with what is used, and the features included. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/subscription`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/get(getSubscription)`.
+    public func getSubscription(headers: Operations.GetSubscription.Input.Headers = .init()) async throws -> Operations.GetSubscription.Output {
+        try await getSubscription(Operations.GetSubscription.Input(headers: headers))
+    }
+    /// Cancel the subscription at the end of the period paid
+    ///
+    /// Cancels the seller's subscription as the app's cancellation confirms it, with the reason the seller picked: it ends at the end of the period paid (during a pause, just before the planned resume), the accounts keep running until then, and a confirmation e-mail is sent. Nothing is refunded, no discount is offered. `DELETE /subscription/cancellation` withdraws it until that date. Sent again while it is set, it changes nothing. Refused like on the app's Subscription page, nothing changed: 409 `subscriptions_none` (no live subscription), `subscriptions_contact_support` (several). Also 409 `subscriptions_request_in_progress` (another subscription request of the seller is running: ask again) and `subscriptions_period_end_unsettled` (the new billing cycle is still being created: ask again in a minute). The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/subscription/cancellation`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/cancellation/put(cancelSubscription)`.
+    public func cancelSubscription(
+        headers: Operations.CancelSubscription.Input.Headers = .init(),
+        body: Operations.CancelSubscription.Input.Body
+    ) async throws -> Operations.CancelSubscription.Output {
+        try await cancelSubscription(Operations.CancelSubscription.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Withdraw the scheduled cancellation
+    ///
+    /// Withdraws the scheduled cancellation of the seller's subscription, as « Annuler ma résiliation » in the app, as long as its date has not passed: every end set on the live subscription is lifted, one set outside the app included, and it renews again (`PAUSED` stays paused, `GRACE_PERIOD` stays unpaid). Nothing is billed now. Without a scheduled cancellation, nothing changes. The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/subscription/cancellation`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/cancellation/delete(undoSubscriptionCancellation)`.
+    public func undoSubscriptionCancellation(headers: Operations.UndoSubscriptionCancellation.Input.Headers = .init()) async throws -> Operations.UndoSubscriptionCancellation.Output {
+        try await undoSubscriptionCancellation(Operations.UndoSubscriptionCancellation.Input(headers: headers))
+    }
+    /// Pause the subscription for 1 or 2 months
+    ///
+    /// Pauses the seller's subscription as « Mettre en pause » in the app: the pause starts at the end of the period paid (until then the state stays `ACTIVE`, with `pauseStartsAt` and `resumesAt`), then 1 or 2 months go without an invoice, the marketplace accounts are disconnected and the AI stops; stock, listings and settings are kept, and billing resumes on its own at `resumesAt`. Only a plainly active monthly subscription is paused: in a trial, unpaid, cancelling, annual, or already paused or about to be, it is refused (409 `subscriptions_not_pausable`), except the same pause sent again, answered as set; another length than 1 or 2 months is refused (400 `subscriptions_invalid_pause_duration`). Refused like on the app's Subscription page, nothing changed: 409 `subscriptions_none` (no live subscription), `subscriptions_contact_support` (several). The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/subscription/pause`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/pause/put(pauseSubscription)`.
+    public func pauseSubscription(
+        headers: Operations.PauseSubscription.Input.Headers = .init(),
+        body: Operations.PauseSubscription.Input.Body
+    ) async throws -> Operations.PauseSubscription.Output {
+        try await pauseSubscription(Operations.PauseSubscription.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// End the pause, or cancel it before it starts
+    ///
+    /// Ends the pause of the seller's subscription, as the app does: a pause that has not started yet is cancelled (« Annuler la pause »), nothing is billed; a running pause ends now (« Reprendre maintenant »): **a new cycle starts today and is billed in full today**, and the marketplace accounts are reconnected by the seller. Refused while a cancellation made during the pause stands (409 `subscriptions_resume_not_allowed`: withdraw it first). Without a pause, nothing changes. The answer is the subscription as `GET /subscription` reads it after the change. Requires `subscription:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/subscription/pause`.
+    /// - Remark: Generated from `#/paths//api/public/v1/subscription/pause/delete(resumeSubscription)`.
+    public func resumeSubscription(headers: Operations.ResumeSubscription.Input.Headers = .init()) async throws -> Operations.ResumeSubscription.Output {
+        try await resumeSubscription(Operations.ResumeSubscription.Input(headers: headers))
+    }
+    /// Read the seller's goals
+    ///
+    /// The seller's goals, as Settings › My goals shows them in the app. A goal is `null` until set, never a zero: `monthlyRevenue`, the revenue to reach each calendar month, an amount in `EUR` from 1 to 1,000,000; `dailyPublications`, the publications to reach each day, a whole number from 1 to 500. They only change what the app's goal widgets show: nothing is published or sent. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/goals`.
+    /// - Remark: Generated from `#/paths//api/public/v1/goals/get(getGoals)`.
+    public func getGoals(headers: Operations.GetGoals.Input.Headers = .init()) async throws -> Operations.GetGoals.Output {
+        try await getGoals(Operations.GetGoals.Input(headers: headers))
+    }
+    /// Change the seller's goals
+    ///
+    /// Changes the seller's goals, as Settings › My goals saves them in the app, with a JSON merge patch: a goal left out keeps its value, a goal set to `null` is cleared. A goal is `null` until set, never a zero: `monthlyRevenue`, the revenue to reach each calendar month, an amount in `EUR` from 1 to 1,000,000; `dailyPublications`, the publications to reach each day, a whole number from 1 to 500. They only change what the app's goal widgets show: nothing is published or sent. A goal out of its bounds is refused (`invalid_goal`, `params.field`) and nothing is written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/goals`.
+    /// - Remark: Generated from `#/paths//api/public/v1/goals/patch(updateGoals)`.
+    public func updateGoals(
+        headers: Operations.UpdateGoals.Input.Headers = .init(),
+        body: Operations.UpdateGoals.Input.Body
+    ) async throws -> Operations.UpdateGoals.Output {
+        try await updateGoals(Operations.UpdateGoals.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Read the seller's notification settings
+    ///
+    /// The seller's notification settings, as Settings › Notifications shows them in the app. `switches` lists every notification type by name (`SOLD_ITEM`, `NEW_MESSAGE`, `DAILY_RECAP`…), `true` when it is on; a type the seller never switched is on. `dailyRecapHour` is the hour, in Paris, of the recap of the day: `20`, `21`, `22`, `23`, or `0` for midnight (the default). `accountIds` is `null` for every account (one added later included), or the accounts whose notifications the seller receives (empty: none, the recaps included); a notification of no account is sent whatever it says. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/notifications/settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/notifications/settings/get(getNotificationSettings)`.
+    public func getNotificationSettings(headers: Operations.GetNotificationSettings.Input.Headers = .init()) async throws -> Operations.GetNotificationSettings.Output {
+        try await getNotificationSettings(Operations.GetNotificationSettings.Input(headers: headers))
+    }
+    /// Change the seller's notification settings
+    ///
+    /// Changes the seller's notification settings, as Settings › Notifications saves them in the app, with a JSON merge patch: a field left out keeps its value, and so does a type left out of `switches`; `accountIds: null` goes back to every account. `switches` lists every notification type by name (`SOLD_ITEM`, `NEW_MESSAGE`, `DAILY_RECAP`…), `true` when it is on; a type the seller never switched is on. `dailyRecapHour` is the hour, in Paris, of the recap of the day: `20`, `21`, `22`, `23`, or `0` for midnight (the default). `accountIds` is `null` for every account (one added later included), or the accounts whose notifications the seller receives (empty: none, the recaps included); a notification of no account is sent whatever it says. The save is queued and written within seconds: the answer is the settings as they read once it is. An hour that is not one of the choices is refused (`notification_preferences_recap_hour_invalid`), an account that is not the seller's too (404 `notification_preferences_account_not_found`); nothing is written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/notifications/settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/notifications/settings/patch(updateNotificationSettings)`.
+    public func updateNotificationSettings(
+        headers: Operations.UpdateNotificationSettings.Input.Headers = .init(),
+        body: Operations.UpdateNotificationSettings.Input.Body
+    ) async throws -> Operations.UpdateNotificationSettings.Output {
+        try await updateNotificationSettings(Operations.UpdateNotificationSettings.Input(
+            headers: headers,
+            body: body
+        ))
     }
     /// List the seller's marketplace accounts
     ///
@@ -391,6 +875,85 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Delete a marketplace account
+    ///
+    /// Deletes one of the seller's marketplace accounts from ControlResell, exactly as the app's « Supprimer » on the accounts screen and the MCP tool `delete_account` do. `name` must be the account's `name` as `GET /accounts/{id}` gives it, letter for letter and case included (spaces around it ignored): absent or written otherwise, nothing is deleted (`422 account_name_mismatch`). An account without a name, or with the same name as another of the seller's accounts on the same platform, is not deleted this way (`422 account_name_not_distinct`): the seller deletes it in the app. It cannot be undone: ControlResell no longer publishes, republishes nor answers anything on the account, and its scheduled publications and republications are cancelled (the transfers of its items to another account are kept); its listings stay online on the marketplace, but the stock and the statistics no longer follow them; its items stay in the stock and can be transferred to another account. Connecting the account again makes a new account. No `Idempotency-Key` is needed: a second call is a 404. Requires `accounts:delete`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/accounts/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/delete(deleteAccount)`.
+    public func deleteAccount(
+        path: Operations.DeleteAccount.Input.Path,
+        query: Operations.DeleteAccount.Input.Query,
+        headers: Operations.DeleteAccount.Input.Headers = .init()
+    ) async throws -> Operations.DeleteAccount.Output {
+        try await deleteAccount(Operations.DeleteAccount.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Unlock a locked marketplace account
+    ///
+    /// Unlocks one of the seller's marketplace accounts whose `status` is `LOCKED`, exactly as the app's « unlock » button and the MCP tool `unlock_account` do. The account goes back to `CONNECTED` and ControlResell works on it again. If the marketplace really locked or banned it, the next connection locks it again. An account that is not `LOCKED` is refused (`409 account_not_locked`, its status in `params.status`), and so is an unlock while the seller's subscription is paused (`409 subscriptions_paused`) or cannot be checked (`503 subscriptions_state_unavailable`): nothing is done. An account deleted while it was being unlocked is a `404 account_not_found`. When the connector was asked but the status of the account, still there, could not be saved, the answer is `500 account_status_not_saved`: read the account again before retrying. No `Idempotency-Key` is needed: a second call is a `409 account_not_locked`. Requires `accounts:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/accounts/{id}/lock`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/lock/delete(unlockAccount)`.
+    public func unlockAccount(
+        path: Operations.UnlockAccount.Input.Path,
+        headers: Operations.UnlockAccount.Input.Headers = .init()
+    ) async throws -> Operations.UnlockAccount.Output {
+        try await unlockAccount(Operations.UnlockAccount.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Lift the listing restriction of a marketplace account
+    ///
+    /// Lifts the listing restriction ControlResell still holds on one of the seller's marketplace accounts (`restrictedUntil` in the future), exactly as the app's « lift the restriction » button and the MCP tool `clear_account_restriction` do, when the marketplace has already lifted it on its side (an appeal won, say). Publishing resumes on the account if its `status` is `CONNECTED`: lifting it reconnects nothing. If the marketplace still restricts it, the next publication fails and the restriction comes back on its own. No restriction running (none, or a `restrictedUntil` already past) is refused (`409 account_not_restricted`), nothing written. No `Idempotency-Key` is needed: a second call is that 409. Requires `accounts:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/accounts/{id}/restriction`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/restriction/delete(liftAccountRestriction)`.
+    public func liftAccountRestriction(
+        path: Operations.LiftAccountRestriction.Input.Path,
+        headers: Operations.LiftAccountRestriction.Input.Headers = .init()
+    ) async throws -> Operations.LiftAccountRestriction.Output {
+        try await liftAccountRestriction(Operations.LiftAccountRestriction.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Read the Vitrine of a Vinted account
+    ///
+    /// The Vitrine of one of the seller's Vinted accounts, as the app's accounts page shows it: whether it runs and until when, the automatic Vitrine, whether the app's button can buy one now, and the history with what each one cost. The Vitrine (closet promotion) puts up to 15 listings of a Vinted account at the top of Vinted's catalogue for 7 days, for a price Vinted sets for each seller and charges to the seller. The state is the one last read from Vinted (`readAt`): `active` is `null` when it is unknown, never « not in the Vitrine ». An account that is not Vinted is refused (`closet_promotion_refused`, `params.reason` = `NOT_SUPPORTED`). No price of the next Vitrine: the app shows none before the purchase. Requires `accounts:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/accounts/{id}/closet-promotion`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/closet-promotion/get(getClosetPromotion)`.
+    public func getClosetPromotion(
+        path: Operations.GetClosetPromotion.Input.Path,
+        headers: Operations.GetClosetPromotion.Input.Headers = .init()
+    ) async throws -> Operations.GetClosetPromotion.Output {
+        try await getClosetPromotion(Operations.GetClosetPromotion.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Switch the automatic Vitrine of a Vinted account on or off
+    ///
+    /// Switches the automatic Vitrine of one of the seller's Vinted accounts on (`enabled: true`) or off (`enabled: false`), like the switch of « Vitrine automatique » in the app. On, ControlResell buys a new Vitrine at the end of each one, between 8 h and 21 h (Paris), charged to the seller by Vinted at its price of the day: switching it on with no Vitrine running can buy one within the hour. On needs a Business plan or above (`closet_promotion_auto_requires_business`, nothing written) and clears a suspension after a payment failure, even when it is already on, so the purchases start again; off is always allowed and clears it too. Outside a suspension, sending the same value again changes nothing. The Vitrine (closet promotion) puts up to 15 listings of a Vinted account at the top of Vinted's catalogue for 7 days, for a price Vinted sets for each seller and charges to the seller. The state is the one last read from Vinted (`readAt`): `active` is `null` when it is unknown, never « not in the Vitrine ». An account that is not Vinted is refused (`closet_promotion_refused`, `params.reason` = `NOT_SUPPORTED`). Requires `closet_promotion:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/accounts/{id}/closet-promotion/auto`.
+    /// - Remark: Generated from `#/paths//api/public/v1/accounts/{id}/closet-promotion/auto/put(setClosetPromotionAuto)`.
+    public func setClosetPromotionAuto(
+        path: Operations.SetClosetPromotionAuto.Input.Path,
+        headers: Operations.SetClosetPromotionAuto.Input.Headers = .init(),
+        body: Operations.SetClosetPromotionAuto.Input.Body
+    ) async throws -> Operations.SetClosetPromotionAuto.Output {
+        try await setClosetPromotionAuto(Operations.SetClosetPromotionAuto.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
     /// List the seller's items
     ///
     /// The items of the seller's stock, most recently created first, one page at a time: pass the `nextCursor` of a page as `cursor` to read the next one, with the same filters. Requires `items:read`.
@@ -408,7 +971,7 @@ extension APIProtocol {
     }
     /// Create an item in the seller's stock
     ///
-    /// Creates one item in the seller's ControlResell stock, unsold unless `sold` says otherwise, without publishing it: publish it with `POST /items/{id}/publish`. Only `name` is required. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library: another seller's, or an unknown one, is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write` and an `Idempotency-Key`.
+    /// Creates one item in the seller's ControlResell stock, unsold unless `sold` says otherwise, without publishing it: publish it with `POST /items/{id}/publish`. Only `name` is required. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library (`POST /files`): another seller's, an unknown one, or one whose bytes were never sent is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write` and an `Idempotency-Key`.
     ///
     /// - Remark: HTTP `POST /api/public/v1/items`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/post(createItem)`.
@@ -438,7 +1001,7 @@ extension APIProtocol {
     }
     /// Change an item of the seller's stock
     ///
-    /// Changes one item of the seller's stock with a JSON merge patch: a field left out keeps its value, a field set to `null` is cleared (not `name`, `sold`, nor a list: send `[]` to empty a list), a list replaces the whole list. It changes the item in ControlResell only, not its listings on the marketplaces. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library: another seller's, or an unknown one, is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write`.
+    /// Changes one item of the seller's stock with a JSON merge patch: a field left out keeps its value, a field set to `null` is cleared (not `name`, `sold`, nor a list: send `[]` to empty a list), a list replaces the whole list. A change of what a listing shows reaches the item's listings online about a minute later, as a save in the app: the whole listing on Vinted, the title, the description and the price on eBay, and on Leboncoin a change of the title, the description or the price only; `POST /items/{id}/update-listings` sends the item to them again. The amounts are `{amount, currency}` in the item's currency (EUR for a new item; another currency is refused with `422 currency_mismatch`). `photoIds` are files already in the seller's library (`POST /files`): another seller's, an unknown one, or one whose bytes were never sent is `404 photo_not_found`. A label the seller does not have yet is created. The fields a marketplace asks for are written with the item: `packageSizeId`, `materialIds`, `measurementLength` and `measurementWidth` (centimeters), `enumValues` (the category's enumerated fields, `{enumKey, enumValue}`, one entry per picked value), `attributes` (its free-text fields, `{fieldKey, value}`, one per key) and `customFields` (the seller's own fields, `{fieldId, value}`); each list replaces the item's whole list. A place (`purchasePlaceId`, `sellingPlaceId`) or a custom field of another seller, or an unknown one, is `404 place_not_found` or `404 field_not_found`. `categoryId`, `sizeId` and `state` are ids from 1 (`0` is a 400, `null` clears them). Keys and enumerated values are trimmed and counted in characters (UTF-16 units), 1 to 100 for a key and 1 to 255 for a value; two entries that differ only by case or accents (as the database compares them) are a 400. At most 100 entries per list, and 65,535 bytes (UTF-8) per free-text value. Read back, `enumValues`, `attributes` and `customFields` are sorted by key (then value, or field id), as plain strings (upper case before lower case). Requires `items:write`.
     ///
     /// - Remark: HTTP `PATCH /api/public/v1/items/{id}`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/patch(updateItem)`.
@@ -455,7 +1018,7 @@ extension APIProtocol {
     }
     /// Delete an item from the seller's stock
     ///
-    /// Deletes one item of the seller's stock, with its photos links, labels and history. An item still online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without ControlResell. Requires `items:write`.
+    /// Deletes one item of the seller's stock, with its photos links, labels and history. An item still online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without ControlResell; delete them first with `DELETE /items/{id}/listings/{listingId}`. Requires `items:write`.
     ///
     /// - Remark: HTTP `DELETE /api/public/v1/items/{id}`.
     /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/delete(deleteItem)`.
@@ -481,6 +1044,70 @@ extension APIProtocol {
         try await listItemListings(Operations.ListItemListings.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Delete one listing of an item from its marketplace
+    ///
+    /// Takes one listing of an item of the seller's stock off its marketplace, the item kept in ControlResell, exactly as the app's "Delete from platforms only" and the MCP tool `delete_item_listing` do. The listing is an id of `GET /items/{id}/listings`, the one `item.sold` names as `listingId` for the listing sold. Only an `ONLINE` listing is deleted (`409 listing_not_online` otherwise, with its `status`); an account that cannot act now (disconnected, locked, paused, without subscription) is refused (`422 listing_delete_refused`, `params.temporary` is `true` when it lifts alone). Once the delete is sent, the item's scheduled publication, republication and update on that account are cancelled. The delete runs on the account's browser: read its result on `GET /items/{id}/listings` (status `DELETED`). While it runs, a new call is `409 listing_delete_in_progress`; once done, `409 listing_not_online` with `status` `DELETED`. No `Idempotency-Key` is needed. Requires `items:write`; costs 5 units of the rate limit.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/items/{id}/listings/{listingId}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/listings/{listingId}/delete(deleteItemListing)`.
+    public func deleteItemListing(
+        path: Operations.DeleteItemListing.Input.Path,
+        headers: Operations.DeleteItemListing.Input.Headers = .init()
+    ) async throws -> Operations.DeleteItemListing.Output {
+        try await deleteItemListing(Operations.DeleteItemListing.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// What happened to an item
+    ///
+    /// The item's history, the most recent first, one page at a time: each publication, republication, update, price change and deletion planned, done, failed or canceled on the seller's accounts, with why a failed one failed. Requires `items:read`; the sale's lines (paid, sent, delivered…) also need `orders:read`, and are left out without it.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/{id}/history`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/history/get(listItemHistory)`.
+    public func listItemHistory(
+        path: Operations.ListItemHistory.Input.Path,
+        query: Operations.ListItemHistory.Input.Query = .init(),
+        headers: Operations.ListItemHistory.Input.Headers = .init()
+    ) async throws -> Operations.ListItemHistory.Output {
+        try await listItemHistory(Operations.ListItemHistory.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// The suggested price of an item
+    ///
+    /// The figures the app shows under the listing price when the seller creates or edits the item: the suggested listing price, what the seller will probably get after negotiation (to show after the listing price, never alone), the chance of selling within 30 days and the delay at that price and at other prices, and the prices of comparable sales. These are predictions, not promises. `estimation` is `null` when there is nothing to suggest for this item right now: not an error, the seller keeps their own price. Reading it changes nothing on the item. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/{id}/price-estimation`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/price-estimation/get(getItemPriceEstimation)`.
+    public func getItemPriceEstimation(
+        path: Operations.GetItemPriceEstimation.Input.Path,
+        headers: Operations.GetItemPriceEstimation.Input.Headers = .init()
+    ) async throws -> Operations.GetItemPriceEstimation.Output {
+        try await getItemPriceEstimation(Operations.GetItemPriceEstimation.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Simulate the suggested price of an item with other values
+    ///
+    /// What the app's price simulator shows while the seller changes the item's form: the suggested price of the item if its condition, brand, size, category, colors, photo count, text or prices were those of the body. A JSON merge patch: a field left out keeps the saved value, a field set to `null` is cleared (not `name`, `colorIds` nor `photoCount`). Nothing is saved on the item. The answer is the one of `GET /items/{id}/price-estimation`: predictions, not promises; `estimation` is `null` when there is nothing to suggest. Amounts are in the seller's currency. Requires `items:read`; no `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/price-estimation/simulate`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/price-estimation/simulate/post(simulateItemPriceEstimation)`.
+    public func simulateItemPriceEstimation(
+        path: Operations.SimulateItemPriceEstimation.Input.Path,
+        headers: Operations.SimulateItemPriceEstimation.Input.Headers = .init(),
+        body: Operations.SimulateItemPriceEstimation.Input.Body
+    ) async throws -> Operations.SimulateItemPriceEstimation.Output {
+        try await simulateItemPriceEstimation(Operations.SimulateItemPriceEstimation.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// List the favorites of an item
@@ -534,9 +1161,26 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// Send an item to its listings online
+    ///
+    /// Schedules the update of the item's listings online with the item as ControlResell holds it, now or at `scheduledAt` (at most 30 days ahead), as the update the app schedules when the seller saves the item: the listings are edited, not republished. Vinted gets the whole listing (photos only when they changed since it went online); eBay gets the title, the description and the price; Leboncoin the title and the description with `includeText` only, the price with `includePrice` only. Changing an item (`PATCH /items/{id}`) already sends it to its listings online about a minute later; call this route to send it again (an update that failed, a listing edited on the marketplace, a change made by an AI analysis). A change that reaches the listing before `scheduledAt` sends the item a minute after it instead, with these options, and the receipt's update is replaced. `includeText` sends the item's text even over a text a republication rewrote on Vinted; `includePrice` sends the seller's price, otherwise the listing keeps its price online. Without `accountIds`, every account the item is online on. Refused per account (`update_listings_refused`, `params.refusedAccountIds` and `params.scheduledAccountIds`): no listing online there (`item_not_online`), Vestiaire Collective, Etsy, Shopify and SumUp, which ControlResell does not edit (`update_not_supported`), Leboncoin without `includeText` nor `includePrice` (`nothing_to_update`), an action already scheduled or an account that cannot act now. Online nowhere: `item_not_listed`. The update runs on the account's browser: read its result on `GET /items/{id}/listings` and `GET /items/{id}/history`. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/update-listings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/update-listings/post(updateItemListings)`.
+    public func updateItemListings(
+        path: Operations.UpdateItemListings.Input.Path,
+        headers: Operations.UpdateItemListings.Input.Headers = .init(),
+        body: Operations.UpdateItemListings.Input.Body? = nil
+    ) async throws -> Operations.UpdateItemListings.Output {
+        try await updateItemListings(Operations.UpdateItemListings.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
     /// Republish an item on the seller's accounts
     ///
-    /// Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30 days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the listing and publishes it again from the item it holds, with the same safeguards (republication pace, publication guards). eBay, Shopify and Etsy do not republish: their accounts are refused (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
+    /// Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30 days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the listing and publishes it again from the item it holds, with the same safeguards (republication pace, publication guards). `targetPrice` republishes at that exact price (an amount in the accounts' currency, from 1 to 30000, higher or lower than the current one; it replaces `priceDrop` and `priceVariation`): another currency is refused `currency_mismatch` and a price out of bounds `items_target_price_invalid`, before anything is scheduled. Accounts on eBay, Etsy, Shopify and Vestiaire Collective are never republished: they are refused (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
     ///
     /// This API never relays a marketplace's own API (Vinted, eBay…): every write runs a ControlResell use case on an item of the seller's stock. To cross-list an item on another account or marketplace ("list it on eBay"), call `POST /items/{id}/publish` with that account. Requires `items:write` and an `Idempotency-Key`; costs 5 units of the rate limit.
     ///
@@ -551,6 +1195,156 @@ extension APIProtocol {
             path: path,
             headers: headers,
             body: body
+        ))
+    }
+    /// Cancel an action still pending on an item
+    ///
+    /// Cancels the steps of one action still pending on the given accounts for one item of the seller's stock, as the seller's « Annuler » in the app and the MCP tool `cancel_item_action` do: a scheduled publication (`PUBLISH`), republication (`REPUBLISH`), price drop or other change of the listings (`UPDATE`), or listing deletion (`DELETE`); `action` is one of PUBLISH, REPUBLISH, UPDATE, DELETE. A step that already has its result is not canceled. The answer says on which accounts steps were canceled and how many; nothing pending is not an error (`canceled: 0`). An account since removed from ControlResell may be named. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/cancel`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/cancel/post(cancelItemAction)`.
+    public func cancelItemAction(
+        path: Operations.CancelItemAction.Input.Path,
+        headers: Operations.CancelItemAction.Input.Headers = .init(),
+        body: Operations.CancelItemAction.Input.Body
+    ) async throws -> Operations.CancelItemAction.Output {
+        try await cancelItemAction(Operations.CancelItemAction.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Set the price of an item on one marketplace
+    ///
+    /// Sets what the item's tab on one marketplace replaces of the item, its `price` today, as the app does when the seller types a price in the tab of a marketplace (« Modifié pour <plateforme> »): a price different from the item's own `estimatedPrice`, on Vinted, Leboncoin or any other marketplace (`platform` is one of EBAY, ETSY, SHOPIFY, SUMUP, VINTED, VESTIAIRE, LEBONCOIN). It is a JSON merge patch: a field left out keeps its value, `price: null` takes the price back to the item's own, `{}` changes nothing. The price is in the item's currency (`{amount, currency}`, EUR when it has none; another currency is a `422 currency_mismatch`), from 0.01 to 30,000. It is written on every account the seller has on the marketplace: an account where the item is not online publishes at it, the next time the item is published or republished, and an account where the item is online gets its listing edited to it at once, when the marketplace allows it (read the result on `GET /items/{id}/listings`). A republication with `targetPrice` is another way to set the price of an online listing. An item imported as a purchase is refused (`400 items_purchase_not_sellable`). Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PATCH /api/public/v1/items/{id}/platform-listings/{platform}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/platform-listings/{platform}/patch(updatePlatformListing)`.
+    public func updatePlatformListing(
+        path: Operations.UpdatePlatformListing.Input.Path,
+        headers: Operations.UpdatePlatformListing.Input.Headers = .init(),
+        body: Operations.UpdatePlatformListing.Input.Body
+    ) async throws -> Operations.UpdatePlatformListing.Output {
+        try await updatePlatformListing(Operations.UpdatePlatformListing.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Read where an item's AI analysis stands
+    ///
+    /// Where the latest AI analysis of one of the seller's items stands (`PENDING`, `COMPLETED`, `FAILED`, or `NONE` when it was never analysed), with the item as it is now. The AI analysis fills in an item from its photos (title, description, brand, category, size, colors, condition…), as the app's analysis does, following the seller's AI analysis settings (`GET /items/ai-analysis-settings`). It runs in the background and counts as one of the plan's AI listings (`AI_LISTINGS`), as in the app. No style is applied unless `autoStyle` is true, which lets the analysis choose one of the seller's styles (« Choix automatique »); the seller's default style is not applied. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/{id}/analysis`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/analysis/get(getItemAnalysis)`.
+    public func getItemAnalysis(
+        path: Operations.GetItemAnalysis.Input.Path,
+        headers: Operations.GetItemAnalysis.Input.Headers = .init()
+    ) async throws -> Operations.GetItemAnalysis.Output {
+        try await getItemAnalysis(Operations.GetItemAnalysis.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Fill in an item with the AI analysis
+    ///
+    /// Starts the AI analysis of one of the seller's items from its photos: the answer is `PENDING`, read `GET /items/{id}/analysis` again until `COMPLETED` (the item is filled in) or `FAILED`. While one runs, another is refused (`item_analysis_in_progress`). The item needs its photos first. The item is written in the body's `language` (one of the app's: de, en, es, fr, it, nl, pl, pt; any other is a 400 `item_analysis_language_invalid`), else in the language the seller picked in the app. A seller who picked none and a body without `language` are refused before anything is started or counted (422 `item_analysis_language_required`): ask the seller which language, then send it as `language`, with a new `Idempotency-Key`. `Accept-Language` is not read here. The AI analysis fills in an item from its photos (title, description, brand, category, size, colors, condition…), as the app's analysis does, following the seller's AI analysis settings (`GET /items/ai-analysis-settings`). It runs in the background and counts as one of the plan's AI listings (`AI_LISTINGS`), as in the app. No style is applied unless `autoStyle` is true, which lets the analysis choose one of the seller's styles (« Choix automatique »); the seller's default style is not applied. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/{id}/analysis`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/{id}/analysis/post(analyzeItem)`.
+    public func analyzeItem(
+        path: Operations.AnalyzeItem.Input.Path,
+        headers: Operations.AnalyzeItem.Input.Headers = .init(),
+        body: Operations.AnalyzeItem.Input.Body? = nil
+    ) async throws -> Operations.AnalyzeItem.Output {
+        try await analyzeItem(Operations.AnalyzeItem.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Read the seller's AI analysis settings
+    ///
+    /// The seller's AI analysis settings, as « Analyse IA » shows them in the app. `instructions` is the seller's own instructions to the AI that fills in an item from its photos. `examplesSource` is where it takes its examples of titles and descriptions from: `ITEMS`, the seller's own recent items (the default), or `TEXT`, `titleExamples` and `descriptionExamples`. `leboncoinShortDescription` sends a short description, written by the AI, to Leboncoin when the item's Leboncoin tab has none of the seller's. A setting: it analyses nothing and spends no AI credit. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/items/ai-analysis-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/ai-analysis-settings/get(getAiAnalysisSettings)`.
+    public func getAiAnalysisSettings(headers: Operations.GetAiAnalysisSettings.Input.Headers = .init()) async throws -> Operations.GetAiAnalysisSettings.Output {
+        try await getAiAnalysisSettings(Operations.GetAiAnalysisSettings.Input(headers: headers))
+    }
+    /// Replace the seller's AI analysis settings
+    ///
+    /// Replaces the seller's AI analysis settings, as « Analyse IA » saves them in the app and the MCP tool `set_ai_analysis_preference` does: send the whole settings, as `GET` answers them (`leboncoinShortDescription` left out or `null` keeps its value). `instructions` is the seller's own instructions to the AI that fills in an item from its photos. `examplesSource` is where it takes its examples of titles and descriptions from: `ITEMS`, the seller's own recent items (the default), or `TEXT`, `titleExamples` and `descriptionExamples`. `leboncoinShortDescription` sends a short description, written by the AI, to Leboncoin when the item's Leboncoin tab has none of the seller's. A setting: it analyses nothing and spends no AI credit. The instructions and the examples are also copied into the seller's default style, when there is one, as the app does. `examplesSource` is one of ITEMS, TEXT; written examples with `ITEMS` and instructions longer than 65535 bytes in UTF-8 are refused (`400 bad_request`), nothing written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/items/ai-analysis-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/ai-analysis-settings/put(updateAiAnalysisSettings)`.
+    public func updateAiAnalysisSettings(
+        headers: Operations.UpdateAiAnalysisSettings.Input.Headers = .init(),
+        body: Operations.UpdateAiAnalysisSettings.Input.Body
+    ) async throws -> Operations.UpdateAiAnalysisSettings.Output {
+        try await updateAiAnalysisSettings(Operations.UpdateAiAnalysisSettings.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Simulate a purchase-price grid on the seller's stock
+    ///
+    /// Reads the whole stock and says what a grid of rules would write, without writing anything: per rule the items it would set (sold / unsold, 3 examples) and the items it matches whose price is already set; the ambiguous items (matching several rules) and the unmatched ones with an empty price, listed by pages (`offset`, `limit` up to 100, `nextOffset`); the items already priced; the totals. The rules are checked in order and the first that matches an item wins: a rule matches when the item's name holds at least one term of every group of `allOf` and no term of `noneOf`; a term matches at the start of a word, case and accents ignored, punctuation read as a space (`short` matches « Shorts », `north face` matches « North-Face », `sport` does not match « transport »). A grid only ever writes the purchase price, only where it is empty, on every item of the stock (sold ones included, purchases excluded); nothing is sent to a marketplace. Prices are in the seller's currency (another one is `422 currency_mismatch`). At most 100 rules, 50 groups per rule and 50 terms per group or exclusion list, 100 characters per term. Requires `items:read`; no `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/purchase-prices/simulate`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/purchase-prices/simulate/post(simulatePurchasePrices)`.
+    public func simulatePurchasePrices(
+        headers: Operations.SimulatePurchasePrices.Input.Headers = .init(),
+        body: Operations.SimulatePurchasePrices.Input.Body
+    ) async throws -> Operations.SimulatePurchasePrices.Output {
+        try await simulatePurchasePrices(Operations.SimulatePurchasePrices.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Apply a purchase-price grid, on chosen items or the next batch
+    ///
+    /// Writes a grid's prices and reads the items back: either `itemIds` (1 to 50 chosen items, a test: each one with its price before and after, or why it was skipped) or the next batch of `batchSize` items (1 to 500, default 200, the items to set taken by id). `remaining` says how many are left: send the same grid again until it is 0. Since only empty prices are written, a run stopped halfway resumes exactly where it stopped and never writes an item twice. `errors` lists the items written but not read back with their rule's price. The rules are checked in order and the first that matches an item wins: a rule matches when the item's name holds at least one term of every group of `allOf` and no term of `noneOf`; a term matches at the start of a word, case and accents ignored, punctuation read as a space (`short` matches « Shorts », `north face` matches « North-Face », `sport` does not match « transport »). A grid only ever writes the purchase price, only where it is empty, on every item of the stock (sold ones included, purchases excluded); nothing is sent to a marketplace. Prices are in the seller's currency (another one is `422 currency_mismatch`). At most 100 rules, 50 groups per rule and 50 terms per group or exclusion list, 100 characters per term. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/purchase-prices/apply`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/purchase-prices/apply/post(applyPurchasePrices)`.
+    public func applyPurchasePrices(
+        headers: Operations.ApplyPurchasePrices.Input.Headers = .init(),
+        body: Operations.ApplyPurchasePrices.Input.Body
+    ) async throws -> Operations.ApplyPurchasePrices.Output {
+        try await applyPurchasePrices(Operations.ApplyPurchasePrices.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Create an item from its photos, filled in by the AI analysis
+    ///
+    /// Creates a new item in the seller's stock with these photos and starts its AI analysis, as the app's creation screen does: the answer is `PENDING` with the new item's `itemId`; read `GET /items/{id}/analysis` again until `COMPLETED` (the item is filled in) or `FAILED`. `photoIds` are files of the seller's library, in their order (`POST /files`, `POST /files/import`); one sent twice counts once. Nothing is created on a refusal. The item is written in the body's `language` (one of the app's: de, en, es, fr, it, nl, pl, pt; any other is a 400 `item_analysis_language_invalid`), else in the language the seller picked in the app. A seller who picked none and a body without `language` are refused before anything is started or counted (422 `item_analysis_language_required`): ask the seller which language, then send it as `language`, with a new `Idempotency-Key`. `Accept-Language` is not read here. The AI analysis fills in an item from its photos (title, description, brand, category, size, colors, condition…), as the app's analysis does, following the seller's AI analysis settings (`GET /items/ai-analysis-settings`). It runs in the background and counts as one of the plan's AI listings (`AI_LISTINGS`), as in the app. No style is applied unless `autoStyle` is true, which lets the analysis choose one of the seller's styles (« Choix automatique »); the seller's default style is not applied. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/items/analysis`.
+    /// - Remark: Generated from `#/paths//api/public/v1/items/analysis/post(createItemFromPhotos)`.
+    public func createItemFromPhotos(
+        headers: Operations.CreateItemFromPhotos.Input.Headers = .init(),
+        body: Operations.CreateItemFromPhotos.Input.Body
+    ) async throws -> Operations.CreateItemFromPhotos.Output {
+        try await createItemFromPhotos(Operations.CreateItemFromPhotos.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// What ControlResell did and plans on the seller's accounts
+    ///
+    /// The activity feed of the app, the most recent first, one page at a time: each publication, republication, price drop, update, deletion and boost, each message, offer and read of the favorites or conversations, done, planned, late, failed or canceled, with why. The window is the last 7 days and the day to come by default, 8 days at most, within the last 31 days and the next 31. Requires `items:read`; the messages also need `conversations:read` and the sales `orders:read`: without them, they are left out unless named in `kinds`, which is then a 403.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/activity`.
+    /// - Remark: Generated from `#/paths//api/public/v1/activity/get(listActivity)`.
+    public func listActivity(
+        query: Operations.ListActivity.Input.Query = .init(),
+        headers: Operations.ListActivity.Input.Headers = .init()
+    ) async throws -> Operations.ListActivity.Output {
+        try await listActivity(Operations.ListActivity.Input(
+            query: query,
+            headers: headers
         ))
     }
     /// List the seller's conversations
@@ -617,6 +1411,21 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// List the items of a conversation
+    ///
+    /// The seller's items a conversation is about, in one page (`nextCursor` is `null`), by identifier: a bundle the buyer made gives all its items. An item comes from a sale of the conversation, an offer or a bundle of it on the marketplace, or was removed from it (`link`). Each is a summary: the whole item is `GET /items/{id}`, its price is the listing's price now. The items of an offer's transaction (`transactionId`) are those whose `transactionIds` contain it, as known now; the offer's `originalPrice` is the total recorded with it. Requires `conversations:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/conversations/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/items/get(listConversationItems)`.
+    public func listConversationItems(
+        path: Operations.ListConversationItems.Input.Path,
+        headers: Operations.ListConversationItems.Input.Headers = .init()
+    ) async throws -> Operations.ListConversationItems.Output {
+        try await listConversationItems(Operations.ListConversationItems.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// Make the buyer a price offer
     ///
     /// Sends a price offer in one of the seller's conversations, in the currency of its account (EUR accounts only for now: `offer_currency_not_supported` otherwise). The offer is created at once and sent by the account's browser. Requires `conversations:write` and an `Idempotency-Key`.
@@ -629,6 +1438,72 @@ extension APIProtocol {
         body: Operations.SendOffer.Input.Body
     ) async throws -> Operations.SendOffer.Output {
         try await sendOffer(Operations.SendOffer.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Accept or decline a buyer's offer
+    ///
+    /// Accepts (`accept: true`) or declines (`accept: false`) a buyer's offer in one of the seller's conversations, like the « Accepter » / « Refuser » buttons of the app. Accepting fixes the sale price at the offer's price; neither can be undone. The offer's status is written at once and the account's browser does it on the marketplace. `offerId` is the `offer.id` of a message of the conversation; only a buyer's offer still `PENDING` is answered: an offer already settled another way (the other answer, canceled, expired), or the seller's own, is a 409 `offer_not_pending`. The same answer sent again goes to the marketplace again, as from the app: this is how an answer whose job failed is retried. Requires `conversations:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/conversations/{id}/offers/{offerId}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/offers/{offerId}/put(answerOffer)`.
+    public func answerOffer(
+        path: Operations.AnswerOffer.Input.Path,
+        headers: Operations.AnswerOffer.Input.Headers = .init(),
+        body: Operations.AnswerOffer.Input.Body
+    ) async throws -> Operations.AnswerOffer.Output {
+        try await answerOffer(Operations.AnswerOffer.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Turn the AI on or off in a conversation
+    ///
+    /// Turns the AI on (`enabled: true`) or off (`enabled: false`) in one of the seller's conversations, like the AI switch of the conversation in the app: off, the AI writes nothing more to this buyer; the other conversations keep the seller's settings. Sending the same value again changes nothing. Requires `conversations:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/conversations/{id}/ai`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/ai/put(setConversationAi)`.
+    public func setConversationAi(
+        path: Operations.SetConversationAi.Input.Path,
+        headers: Operations.SetConversationAi.Input.Headers = .init(),
+        body: Operations.SetConversationAi.Input.Body
+    ) async throws -> Operations.SetConversationAi.Output {
+        try await setConversationAi(Operations.SetConversationAi.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Read the shipping-deadline extension of a conversation's sale
+    ///
+    /// Where the extension of the shipping deadline of the sale in one of the seller's conversations stands, as the conversation's « Prolonger le délai d'envoi » button of the app reads it. A conversation with several sales to ship is about the oldest one that can still be asked for. On Vinted, a sale still to ship can receive ONE request for more time to ship, ever: Vinted asks the buyer to accept up to 5 more business days (the longest option it offers), and a buyer who refuses leaves the deadline unchanged. The state comes from ControlResell's data only (Vinted is not read): `AVAILABLE` (a Vinted sale still to ship, placed less than 14 days ago, never asked for: `orderId` can be asked now), `IN_PROGRESS` (sent, Vinted has not answered yet), `REQUESTED` (the buyer still has to accept it), `NOT_ALLOWED` (Vinted no longer offers it for this sale: nothing was sent), `UNAVAILABLE` (nothing to ask for: no sale to ship of less than 14 days, an account not connected or not on Vinted, or a request that kept failing). Requires `conversations:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/conversations/{id}/shipping-extension`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/shipping-extension/get(getShippingExtension)`.
+    public func getShippingExtension(
+        path: Operations.GetShippingExtension.Input.Path,
+        headers: Operations.GetShippingExtension.Input.Headers = .init()
+    ) async throws -> Operations.GetShippingExtension.Output {
+        try await getShippingExtension(Operations.GetShippingExtension.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Ask Vinted for more time to ship a sale
+    ///
+    /// Asks Vinted now for more time to ship the sale `orderId` of one of the seller's conversations, like the conversation's « Prolonger le délai d'envoi » button of the app once confirmed: the sale's only request, which cannot be taken back; a message also goes to the buyer when the seller's automatic answers are on. Only the sale `GET` gives as `AVAILABLE` is asked for: another one, or nothing to ask for, is a 409 `shipping_extension_unavailable`, nothing sent, with where the named sale stands in `error.params` (`state`, `orderId`) and `saleToAsk` when the conversation's sale to ask for is now another one, which the seller has to confirm. The answer is `IN_PROGRESS`: read `GET` again later for Vinted's answer. On Vinted, a sale still to ship can receive ONE request for more time to ship, ever: Vinted asks the buyer to accept up to 5 more business days (the longest option it offers), and a buyer who refuses leaves the deadline unchanged. The state comes from ControlResell's data only (Vinted is not read): `AVAILABLE` (a Vinted sale still to ship, placed less than 14 days ago, never asked for: `orderId` can be asked now), `IN_PROGRESS` (sent, Vinted has not answered yet), `REQUESTED` (the buyer still has to accept it), `NOT_ALLOWED` (Vinted no longer offers it for this sale: nothing was sent), `UNAVAILABLE` (nothing to ask for: no sale to ship of less than 14 days, an account not connected or not on Vinted, or a request that kept failing). Requires `conversations:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/conversations/{id}/shipping-extension`.
+    /// - Remark: Generated from `#/paths//api/public/v1/conversations/{id}/shipping-extension/post(requestShippingExtension)`.
+    public func requestShippingExtension(
+        path: Operations.RequestShippingExtension.Input.Path,
+        headers: Operations.RequestShippingExtension.Input.Headers = .init(),
+        body: Operations.RequestShippingExtension.Input.Body
+    ) async throws -> Operations.RequestShippingExtension.Output {
+        try await requestShippingExtension(Operations.RequestShippingExtension.Input(
             path: path,
             headers: headers,
             body: body
@@ -679,9 +1554,33 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Read the seller's shipping label settings
+    ///
+    /// The seller's shipping label settings, as the app shows them. `disableAutomaticLabelCreation` is `true` when ControlResell does not create a new sale's label by itself. `dropOffType` is where the parcel is dropped off. `titleType` is what the banner on top of the label shows: the item's name, its SKU, both, or `NONE` for no banner. Open to every API key, whatever its scopes.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/orders/label-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/orders/label-settings/get(getLabelSettings)`.
+    public func getLabelSettings(headers: Operations.GetLabelSettings.Input.Headers = .init()) async throws -> Operations.GetLabelSettings.Output {
+        try await getLabelSettings(Operations.GetLabelSettings.Input(headers: headers))
+    }
+    /// Replace the seller's shipping label settings
+    ///
+    /// Replaces the seller's shipping label settings, as the app saves them and the MCP tool `set_labels_preference` does: send the whole settings, as `GET` answers them. `disableAutomaticLabelCreation` is `true` when ControlResell does not create a new sale's label by itself. `dropOffType` is where the parcel is dropped off. `titleType` is what the banner on top of the label shows: the item's name, its SKU, both, or `NONE` for no banner. `dropOffType` is one of MAILBOX, PICKUP_POINT, `titleType` one of ITEM_NAME, SKU, BOTH, NONE; another value is refused (`400 bad_request`), nothing written. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/orders/label-settings`.
+    /// - Remark: Generated from `#/paths//api/public/v1/orders/label-settings/put(updateLabelSettings)`.
+    public func updateLabelSettings(
+        headers: Operations.UpdateLabelSettings.Input.Headers = .init(),
+        body: Operations.UpdateLabelSettings.Input.Body
+    ) async throws -> Operations.UpdateLabelSettings.Output {
+        try await updateLabelSettings(Operations.UpdateLabelSettings.Input(
+            headers: headers,
+            body: body
+        ))
+    }
     /// List the shipping labels still to ship
     ///
-    /// The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the seller, order not marked prepared), oldest order first, one page at a time. Each label names its order. The links are signed and expire: read them again rather than storing them. Requires `orders:read`.
+    /// The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the seller, order not marked prepared, sold within the last 21 days), oldest order first, one page at a time. Each label names its order. The links are signed and expire: read them again rather than storing them. Requires `orders:read`.
     ///
     /// - Remark: HTTP `GET /api/public/v1/orders/labels`.
     /// - Remark: Generated from `#/paths//api/public/v1/orders/labels/get(listLabelsToShip)`.
@@ -735,6 +1634,128 @@ extension APIProtocol {
         headers: Operations.ListOrderLabels.Input.Headers = .init()
     ) async throws -> Operations.ListOrderLabels.Output {
         try await listOrderLabels(Operations.ListOrderLabels.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Make the invoice of an order, or make it again
+    ///
+    /// Makes the invoice of one of the seller's orders, like the « Générer la facture » button of the order in the app: an order without one gets it; an existing one is made anew with the same number, from the order and the seller's business profile as they are today (today's date, draft status, amounts and VAT recomputed; the old PDF is replaced), which cannot be taken back. It needs the seller's active business profile, set in the app: without it, a `422 no_active_business_profile`, nothing changed. A `422 invoice_generation_failed` says the new invoice could not be made after the previous one was deleted: the order may have no invoice now; retry once with a new `Idempotency-Key`. The answer gives the invoice's number, status, total and a signed link to its PDF that expires: download the PDF at once, no route reads the invoice again. Requires `orders:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/orders/{id}/invoice`.
+    /// - Remark: Generated from `#/paths//api/public/v1/orders/{id}/invoice/post(makeOrderInvoice)`.
+    public func makeOrderInvoice(
+        path: Operations.MakeOrderInvoice.Input.Path,
+        headers: Operations.MakeOrderInvoice.Input.Headers = .init()
+    ) async throws -> Operations.MakeOrderInvoice.Output {
+        try await makeOrderInvoice(Operations.MakeOrderInvoice.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// List the seller's saved filters
+    ///
+    /// The seller's saved filters, each with its identifier and criteria, by identifier, one page at a time: it says what the `savedFiltersId` of a case targets. A case of a preference (negotiation, favorite messages, AI messages) applies to some items only through the saved filter its `savedFiltersId` names; a case without one is the default case. A filter's `criteria` are the ones a case is chosen on: accounts, marketplaces, transaction type, categories, brands, sizes, labels, asking price, favorite and view counts, purchase and sale dates, times of day. A criterion no case reads (a search of the Stock screen...) is not shown. Price bounds are in the seller's currency. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/saved-filters`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/get(listSavedFilters)`.
+    public func listSavedFilters(
+        query: Operations.ListSavedFilters.Input.Query = .init(),
+        headers: Operations.ListSavedFilters.Input.Headers = .init()
+    ) async throws -> Operations.ListSavedFilters.Output {
+        try await listSavedFilters(Operations.ListSavedFilters.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Create the saved filter of a case
+    ///
+    /// Creates a saved filter and gives its identifier: put it in the `savedFiltersId` of a case, then write the preference. Creating it changes nothing on its own. A case of a preference (negotiation, favorite messages, AI messages) applies to some items only through the saved filter its `savedFiltersId` names; a case without one is the default case. A filter's `criteria` are the ones a case is chosen on: accounts, marketplaces, transaction type, categories, brands, sizes, labels, asking price, favorite and view counts, purchase and sale dates, times of day. Only these criteria are accepted (`accountIds`, `platforms`, `transactionType`, `categoryIds`, `brandIds`, `sizeIds`, `labelIds`, `estimatedPrice`, `favoritesCount`, `viewsCount`, `purchaseDate`, `sellingDate`, `timeRanges`): any other field is a `400 bad_request`, and a filter without any criterion (empty lists, ranges without bounds) a `422 empty_saved_filter`, since it matches every item (leave `savedFiltersId` null for the default case). `accountIds` are accounts of the seller (`GET /accounts`; another one is a `404 account_not_found`); price bounds are in the seller's currency (another one is `422 currency_mismatch`); times of day are `HH:mm`, Europe/Paris. Nothing is created on a refusal. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/saved-filters`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/post(createSavedFilter)`.
+    public func createSavedFilter(
+        headers: Operations.CreateSavedFilter.Input.Headers = .init(),
+        body: Operations.CreateSavedFilter.Input.Body
+    ) async throws -> Operations.CreateSavedFilter.Output {
+        try await createSavedFilter(Operations.CreateSavedFilter.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Change the criteria of a saved filter
+    ///
+    /// Replaces the case criteria of one of the seller's saved filters, as the app saves a view of the Stock screen: send every criterion to keep, as `GET /saved-filters` gives them, with what changes (a criterion left out or `null` is removed). The criteria a case does not read (the Stock screen's search, statuses, sort...), which this API does not show, are kept as they are. A case that points at the filter then applies to the new criteria. A case of a preference (negotiation, favorite messages, AI messages) applies to some items only through the saved filter its `savedFiltersId` names; a case without one is the default case. A filter's `criteria` are the ones a case is chosen on: accounts, marketplaces, transaction type, categories, brands, sizes, labels, asking price, favorite and view counts, purchase and sale dates, times of day. Only these criteria are accepted (`accountIds`, `platforms`, `transactionType`, `categoryIds`, `brandIds`, `sizeIds`, `labelIds`, `estimatedPrice`, `favoritesCount`, `viewsCount`, `purchaseDate`, `sellingDate`, `timeRanges`): any other field is a `400 bad_request`, and no criterion at all a `422 empty_saved_filter` (delete the filter instead). `accountIds` are accounts of the seller (another one is a `404 account_not_found`); price bounds are in the seller's currency (another one is `422 currency_mismatch`); times of day are `HH:mm`, Europe/Paris. Another seller's filter is a `404 saved_filter_not_found`. Nothing is changed on a refusal. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `PUT /api/public/v1/saved-filters/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/{id}/put(updateSavedFilter)`.
+    public func updateSavedFilter(
+        path: Operations.UpdateSavedFilter.Input.Path,
+        headers: Operations.UpdateSavedFilter.Input.Headers = .init(),
+        body: Operations.UpdateSavedFilter.Input.Body
+    ) async throws -> Operations.UpdateSavedFilter.Output {
+        try await updateSavedFilter(Operations.UpdateSavedFilter.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Delete a saved filter
+    ///
+    /// Deletes one of the seller's saved filters, as the app deletes a saved view of the Stock screen; it cannot be undone. A case of a preference that points at it (its `savedFiltersId`) is no longer chosen for any item; an automatic republication that points at it (a lifecycle scenario or an older case) then selects every item, as without a filter, and any other scenario that points at it no longer starts. Another seller's filter, or one already deleted, is a `404 saved_filter_not_found`, nothing deleted. Requires `items:write`.
+    ///
+    /// - Remark: HTTP `DELETE /api/public/v1/saved-filters/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/saved-filters/{id}/delete(deleteSavedFilter)`.
+    public func deleteSavedFilter(
+        path: Operations.DeleteSavedFilter.Input.Path,
+        headers: Operations.DeleteSavedFilter.Input.Headers = .init()
+    ) async throws -> Operations.DeleteSavedFilter.Output {
+        try await deleteSavedFilter(Operations.DeleteSavedFilter.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Register a file to send
+    ///
+    /// Registers a file in the seller's library and returns its identifier and the address where to send its bytes: an HTTP `PUT` of the file to `uploadUrl`, with the same `Content-Type` and exactly `size` bytes as the body, and no `Authorization` header, within 30 minutes. Photos only (`image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`), at most 20 MiB. Then put the identifier in `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`; an identifier whose bytes were never sent is refused there (`404 photo_not_found`). The address is valid for 30 minutes: a replay of the same `Idempotency-Key` returns the same address, so register the file again with a new key once it has expired. A photo already on the web: `POST /files/import`. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/files`.
+    /// - Remark: Generated from `#/paths//api/public/v1/files/post(uploadFile)`.
+    public func uploadFile(
+        headers: Operations.UploadFile.Input.Headers = .init(),
+        body: Operations.UploadFile.Input.Body
+    ) async throws -> Operations.UploadFile.Output {
+        try await uploadFile(Operations.UploadFile.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Import a photo from a web address
+    ///
+    /// Stores in the seller's library a photo read from a public web address, for a program or an assistant that cannot send the bytes itself (`POST /files` then a `PUT`). The address is `https`, and public: an address of a private or internal network, credentials in it, or a redirection to such an address are refused; 3 redirections at most are followed, each checked again. One import at a time per seller: another one waits its turn, within the same 20 seconds. The photo is read in 20 seconds at most, 20 MiB at most, and must be a JPEG, PNG, WebP, HEIC or HEIF image by its bytes (the server's `Content-Type` is not trusted). The answer is the file, `CONFIRMED`: put its `id` in `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`. `filename` names it (1 to 255 characters); without it, the last segment of the address does. The extension is the image's type's. Use only an address the seller gave for this purpose. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/files/import`.
+    /// - Remark: Generated from `#/paths//api/public/v1/files/import/post(importFile)`.
+    public func importFile(
+        headers: Operations.ImportFile.Input.Headers = .init(),
+        body: Operations.ImportFile.Input.Body
+    ) async throws -> Operations.ImportFile.Output {
+        try await importFile(Operations.ImportFile.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Read one file of the seller's library
+    ///
+    /// One file of the seller's library, by its identifier, with a signed link to read it (it expires: ask again rather than keep it). `status` is `PENDING` while the bytes are not on our storage yet. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/files/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/files/{id}/get(getFile)`.
+    public func getFile(
+        path: Operations.GetFile.Input.Path,
+        headers: Operations.GetFile.Input.Headers = .init()
+    ) async throws -> Operations.GetFile.Output {
+        try await getFile(Operations.GetFile.Input(
             path: path,
             headers: headers
         ))
@@ -1064,6 +2085,105 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//api/public/v1/webhook-event-types/get(listWebhookEventTypes)`.
     public func listWebhookEventTypes(headers: Operations.ListWebhookEventTypes.Input.Headers = .init()) async throws -> Operations.ListWebhookEventTypes.Output {
         try await listWebhookEventTypes(Operations.ListWebhookEventTypes.Input(headers: headers))
+    }
+    /// Read the AI photo types and their price
+    ///
+    /// The types of AI photo the seller can ask for, the AI credits each costs, and whether the seller has accepted the processing of their photos, as the app's « Photos IA » screen shows them. AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos/offer`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/offer/get(getAiPhotoOffer)`.
+    public func getAiPhotoOffer(headers: Operations.GetAiPhotoOffer.Input.Headers = .init()) async throws -> Operations.GetAiPhotoOffer.Output {
+        try await getAiPhotoOffer(Operations.GetAiPhotoOffer.Input(headers: headers))
+    }
+    /// List an item's AI photos
+    ///
+    /// The AI photos asked for an item, the newest first, one page at a time, as the app's « Photos IA » screen lists them: the item's 200 newest AI photos at most. AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/get(listAiPhotos)`.
+    public func listAiPhotos(
+        query: Operations.ListAiPhotos.Input.Query,
+        headers: Operations.ListAiPhotos.Input.Headers = .init()
+    ) async throws -> Operations.ListAiPhotos.Output {
+        try await listAiPhotos(Operations.ListAiPhotos.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Make an AI photo of an item
+    ///
+    /// Asks for an AI photo of one of the item's photos, like the app's « Photos IA » screen: its credits are debited now and the photo is made in the background. The answer is `SENT`: read `GET /ai-photos/{id}` again a few seconds later, until `DELIVERED` (then keep or discard it) or `FAILED` (credits given back). AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/ai-photos`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/post(createAiPhoto)`.
+    public func createAiPhoto(
+        headers: Operations.CreateAiPhoto.Input.Headers = .init(),
+        body: Operations.CreateAiPhoto.Input.Body
+    ) async throws -> Operations.CreateAiPhoto.Output {
+        try await createAiPhoto(Operations.CreateAiPhoto.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Read an AI photo
+    ///
+    /// One AI photo and where it stands: read it again until it is `DELIVERED` or `FAILED`. AI photos are the app's « Photos IA »: one of the item's photos redone by AI (cut out, set on a background, worn…), paid with the seller's AI credits exactly as in the app, on top of the call's own price: the price of each type is in `GET /ai-photos/offer`, a photo that ends without a result gives its credits back, and without enough credits nothing is made nor charged (402 `ai_photos_not_enough_credits`). The seller accepts once, in the app, that their photos are processed by our AI partners: until then a 409 `ai_photos_consent_required`. A photo made is only proposed: it reaches the item once kept (`POST /ai-photos/{id}/keep`). Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos/{id}`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/{id}/get(getAiPhoto)`.
+    public func getAiPhoto(
+        path: Operations.GetAiPhoto.Input.Path,
+        headers: Operations.GetAiPhoto.Input.Headers = .init()
+    ) async throws -> Operations.GetAiPhoto.Output {
+        try await getAiPhoto(Operations.GetAiPhoto.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Keep an AI photo on its item
+    ///
+    /// Keeps a `DELIVERED` AI photo, as the seller does in the app: it becomes the item's first photo (20 at most), and reaches the listings with the item's next publication or update. Keeping it again answers the same. Nothing is charged here. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/ai-photos/{id}/keep`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/{id}/keep/post(keepAiPhoto)`.
+    public func keepAiPhoto(
+        path: Operations.KeepAiPhoto.Input.Path,
+        headers: Operations.KeepAiPhoto.Input.Headers = .init()
+    ) async throws -> Operations.KeepAiPhoto.Output {
+        try await keepAiPhoto(Operations.KeepAiPhoto.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Set an AI photo aside
+    ///
+    /// Sets a `DELIVERED` AI photo aside, as the seller does in the app: the item is unchanged and the credits stay spent. Discarding it again answers the same. Requires `items:write` and an `Idempotency-Key`.
+    ///
+    /// - Remark: HTTP `POST /api/public/v1/ai-photos/{id}/discard`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/{id}/discard/post(discardAiPhoto)`.
+    public func discardAiPhoto(
+        path: Operations.DiscardAiPhoto.Input.Path,
+        headers: Operations.DiscardAiPhoto.Input.Headers = .init()
+    ) async throws -> Operations.DiscardAiPhoto.Output {
+        try await discardAiPhoto(Operations.DiscardAiPhoto.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// List the AI republication's backgrounds
+    ///
+    /// The backgrounds the AI republication draws the photos' new backgrounds from (the app's « Republication IA » setting), by identifier, one page at a time: what `aiPhotos.backgroundIds` of `POST /items/{id}/republish` names. Requires `items:read`.
+    ///
+    /// - Remark: HTTP `GET /api/public/v1/ai-photos/republication-backgrounds`.
+    /// - Remark: Generated from `#/paths//api/public/v1/ai-photos/republication-backgrounds/get(listAiRepublicationBackgrounds)`.
+    public func listAiRepublicationBackgrounds(
+        query: Operations.ListAiRepublicationBackgrounds.Input.Query = .init(),
+        headers: Operations.ListAiRepublicationBackgrounds.Input.Headers = .init()
+    ) async throws -> Operations.ListAiRepublicationBackgrounds.Output {
+        try await listAiRepublicationBackgrounds(Operations.ListAiRepublicationBackgrounds.Input(
+            query: query,
+            headers: headers
+        ))
     }
 }
 
