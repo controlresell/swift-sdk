@@ -4,11 +4,11 @@ Swift client for the [ControlResell](https://controlresell.com) public API (Swif
 
 ## Install
 
-From the 1.0.0 release (a git tag of this repository), in `Package.swift`:
+From the 1.2.0 release (a git tag of this repository), in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/controlresell/swift-sdk", from: "1.0.0"),
+    .package(url: "https://github.com/controlresell/swift-sdk", from: "1.2.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "ControlResell", package: "swift-sdk")]),
@@ -65,7 +65,8 @@ try await IdempotencyKey.with("import-2026-10-26-item-42") {
 ## Pagination
 
 `all<Things>(...)` iterates a list page after page as an `AsyncThrowingStream` (items, accounts, conversations and their messages,
-orders, customers, favorites, webhook deliveries and events), with the same filters on each page. The cursor is opaque. For a page at
+orders, customers, favorites, the history of an item, the activity, saved filters, AI photos and their republication backgrounds,
+webhook deliveries and events), with the same filters on each page. The cursor is opaque. For a page at
 a time call `listItems(.init(query: .init(limit: 50, cursor: cursor)))` and read `data` and `nextCursor`; for any other list,
 `paginate { cursor in (items, nextCursor) }`.
 

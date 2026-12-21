@@ -22,7 +22,7 @@ public enum ControlResellConfigurationError: Error, Sendable, LocalizedError {
 /// The operations are those of the generated ``Client`` (`controlResell.api`); ``call(_:)`` throws a ``ControlResellError`` instead of
 /// the `ClientError` the generated client wraps it in.
 public struct ControlResell: Sendable {
-    public static let version = "1.0.0"
+    public static let version = "1.2.0"
     public static let apiKeyEnvironmentVariable = "CONTROLRESELL_API_KEY"
     public static let defaultBaseURL = URL(string: "https://api.controlresell.com")!
     static var userAgent: String { "controlresell-swift/\(version)" }

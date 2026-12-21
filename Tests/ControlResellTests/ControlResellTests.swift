@@ -14,7 +14,7 @@ struct ControlResellTests {
         #expect(transport.requests.count == 1)
         #expect(request.path == "/api/public/v1/me")
         #expect(request.header("Authorization") == "Bearer \(testKey)")
-        #expect(request.header("User-Agent") == "controlresell-swift/1.0.0")
+        #expect(request.header("User-Agent") == "controlresell-swift/1.2.0")
         #expect(request.header("Idempotency-Key") == nil)
     }
 
